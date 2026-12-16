@@ -40,6 +40,7 @@ const links = [
   ["Overview", "/"],
   ["Research", "/research"],
   ["Historical Lab", "/lab"],
+  ["Spectral Lab", "/ssie"],
   ["Methodology", "/methodology"],
 ];
 export function Nav() {
@@ -157,8 +158,10 @@ export function Footer({ telegram }: { telegram?: string }) {
       <div className="footerlinks">
         {[
           ["About", "/about"],
+          ["Support research", "/support"],
           ["Daily summary", "/daily"],
           ["Source status", "/sources"],
+          ["Research notes", "/research-notes"],
           ["API docs", "/api-docs"],
           ["Widget", "/builder"],
           ["Privacy", "/privacy"],

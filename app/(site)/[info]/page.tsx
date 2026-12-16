@@ -9,6 +9,7 @@ const pages: Record<string, string[]> = {
     "Privacy policy",
     "SwanClock does not set advertising cookies or use visitor data for trading. The hosting provider may process IP addresses and request logs to deliver pages and enforce limits. Our request counter is transient. External links and social sharing services have their own policies.",
     "If Telegram is configured, subscribing saves your private chat identifier, delivery time and most recent alert key. Use /unsubscribe to delete the subscription. Incoming update numbers are retained for up to seven days between maintenance runs. Chat content is not sent to an AI model.",
+    "If you choose to support SwanClock, transfers go directly to the displayed public wallet addresses. Public blockchain transactions may be visible on chain. The site does not process card payments or request wallet access.",
   ],
   terms: [
     "Terms of use",

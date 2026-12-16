@@ -11,6 +11,12 @@ import { external, authorized, allow } from "../lib/security/guard";
 import { POST as ingest } from "../app/api/ingest/route";
 import { POST as telegram } from "../app/api/telegram/route";
 import { alert } from "../integrations/telegram";
+import {
+  causalEwma,
+  spectralMetrics,
+  temperatureScore,
+} from "../lib/indicators/spectral";
+import { supportWallets } from "../lib/support";
 const a: Story = {
   source: "fed",
   id: "1",
@@ -186,4 +192,58 @@ test("synthetic alerts suppressed, crossing detectable on explicit live input", 
   expect(alert({ ...d, mode: "live", freshness: "fresh" })).toContain(
     "crossed",
   );
+});
+
+test("temperature aggregation stays bounded and approaches the mean and maximum", () => {
+  const values = [15, 25, 30, 40, 40, 90];
+  const mean = values.reduce((sum, x) => sum + x, 0) / values.length;
+  const low = temperatureScore(values, 0.01);
+  const high = temperatureScore(values, 100000);
+  expect(low).toBeCloseTo(90, 1);
+  expect(high).toBeCloseTo(mean, 2);
+  expect(temperatureScore(values, 20)).toBeGreaterThan(mean);
+  expect(temperatureScore(values, 20)).toBeLessThan(90);
+  expect(() => temperatureScore([120, 2], 10)).toThrow();
+  expect(() => temperatureScore([2, 3], 0)).toThrow();
+});
+
+test("spectral entropy distinguishes independent and fully coupled systems", () => {
+  const n = 8;
+  const identity = Array.from({ length: n }, (_, i) =>
+    Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)),
+  );
+  const coupled = Array.from({ length: n }, (_, i) =>
+    Array.from({ length: n }, (_, j) => (i === j ? 1 : 0.999)),
+  );
+  expect(spectralMetrics(identity).concentration).toBe(0);
+  expect(spectralMetrics(coupled).concentration).toBeGreaterThan(95);
+  expect(spectralMetrics(identity).effectiveDimensions).toBeCloseTo(n, 6);
+  expect(() =>
+    spectralMetrics([
+      [1, 0],
+      [0.1, 1],
+    ]),
+  ).toThrow();
+});
+
+test("causal EWMA responds to current data without future leakage", () => {
+  const before = causalEwma([20, 40, 60], 4);
+  const after = causalEwma([20, 40, 60, 10000], 4);
+  expect(after.slice(0, 3)).toEqual(before);
+  expect(before[2]).toBeGreaterThan(20);
+  expect(before[2]).toBeLessThan(60);
+  expect(() => causalEwma([1, Number.NaN], 4)).toThrow();
+});
+
+test("support page wallet list preserves the provided formats and networks", () => {
+  expect(supportWallets.map((w) => w.address)).toEqual([
+    "0xb16b77C16773DEF8fA279A1228Eba9308eCD7841",
+    "bc1qkqulhntwlftr9se2j9csw6mzvd2kfcwvchyjw8",
+    "E8RGC3D8jJinH9H42vzzw7v7syMtGtj8WmnAzxT2oHBM",
+  ]);
+  expect(supportWallets.map((w) => w.network)).toEqual([
+    "EVM-compatible networks",
+    "Bitcoin mainnet",
+    "Solana",
+  ]);
 });

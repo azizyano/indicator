@@ -57,10 +57,61 @@ test("embeddable widget supports French and compact mode", async ({
   );
   expect(response.headers()["x-frame-options"]).toBeFalsy();
 });
+test("voluntary support page shows checked wallet addresses and clear terms", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/support");
+  await expect(
+    page.getByRole("heading", { name: "Support SwanClock research" }),
+  ).toBeVisible();
+  await expect(page.getByText("not a registered charity")).toBeVisible();
+  await expect(
+    page.getByText("Wallet ownership has not been independently verified."),
+  ).toBeVisible();
+  for (const address of [
+    "0xb16b77C16773DEF8fA279A1228Eba9308eCD7841",
+    "bc1qkqulhntwlftr9se2j9csw6mzvd2kfcwvchyjw8",
+    "E8RGC3D8jJinH9H42vzzw7v7syMtGtj8WmnAzxT2oHBM",
+  ])
+    await expect(page.getByText(address, { exact: true })).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  ).toBeTruthy();
+});
+test("SSIE controls demonstrate temperature, smoothing and spectral concentration", async ({
+  page,
+}) => {
+  await page.goto("/ssie");
+  await expect(page.getByText("Weighted average")).toBeVisible();
+  await expect(page.getByText("40.0", { exact: true })).toBeVisible();
+  await expect(page.getByText("90.0", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Spectral concentration" }),
+  ).toBeVisible();
+  const temperature = page.getByLabel("Mathematical temperature");
+  await temperature.focus();
+  await temperature.press("Home");
+  await expect(page.locator(".temperature-values").first()).toContainText(
+    "88.2",
+  );
+  const halfLife = page.getByLabel("Causal EWMA half-life");
+  await halfLife.focus();
+  await halfLife.press("End");
+  await expect(halfLife).toHaveValue("20");
+  await expect(
+    page.getByText("Causal EWMA half-life · 20 sessions"),
+  ).toBeVisible();
+});
 test("public pages, error handling, API and preview", async ({ request }) => {
   for (const url of [
     "/",
     "/research",
+    "/ssie",
+    "/research-notes",
+    "/support",
     "/lab",
     "/methodology",
     "/daily",

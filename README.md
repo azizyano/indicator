@@ -30,3 +30,5 @@ npm run e2e
 The browser suite uses installed Chrome locally. CI installs Playwright Chromium. Run npm run fixtures and npm run spec to regenerate the fixed simulation and OpenAPI schema. Research downloads are separate from production. Run python research/download.py and python research/study.py to recreate the rates study. Compare SHA-256 digests to research/manifest.json before treating outputs as the same vintage.
 
 [Architecture](docs/ARCHITECTURE.md) · [Sources](docs/DATA_SOURCES.md) · [Model](docs/METHODOLOGY.md) · [Protocol](research/PROTOCOL.md) · [Integrations](integrations/README.md) · [Build report](BUILD_REPORT.md)
+
+[Spectral lab](https://swanclock-ai.vercel.app/ssie) · [Support research](https://swanclock-ai.vercel.app/support) · [SSIE research notes](docs/SSIE_RESEARCH_NOTES.md)

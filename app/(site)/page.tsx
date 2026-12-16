@@ -107,6 +107,9 @@ export default async function Home() {
         <CodeXml />
         Embed SwanClock on your site <ChevronRight />
       </Link>
+      <Link href="/support" className="panel banner support-banner">
+        Support independent research <ChevronRight />
+      </Link>
     </>
   );
 }
