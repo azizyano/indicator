@@ -1,16 +1,22 @@
 # SwanClock AI build report
 
-Engineering snapshot · 2026-12-16 · Source commit `0b043097e95fa11897a8d93ba79b1c67f568c7ed`. The GitHub remote is [azizyano/indicator](https://github.com/azizyano/indicator). Its main branch contained the earlier support page at `b78c7a7` when this release was prepared. The new donation prompt was deployed from the local checkout.
+Engineering snapshot · 2026-12-16 UTC · Scenario Lab source commit [a445e11](https://github.com/azizyano/indicator/commit/a445e11360395f06ad7361092daf506fc41cdfdf) includes the donation update. The production deployment was built from this checkout.
 
 ## Release status
 
-[Public website](https://swanclock-ai.vercel.app) · [Indicator API](https://swanclock-ai.vercel.app/api/v1/indicators/latest) · [Historical lab](https://swanclock-ai.vercel.app/lab) · [Widget builder](https://swanclock-ai.vercel.app/builder) · [Health](https://swanclock-ai.vercel.app/api/health)
+[Public website](https://swanclock-ai.vercel.app) · [Scenario Lab](https://swanclock-ai.vercel.app/scenarios) · [Indicator API](https://swanclock-ai.vercel.app/api/v1/indicators/latest) · [Historical lab](https://swanclock-ai.vercel.app/lab) · [Widget builder](https://swanclock-ai.vercel.app/builder) · [Health](https://swanclock-ai.vercel.app/api/health)
+
+The Scenario Lab release uses Vercel deployment `dpl_DukUUc6iJTTqiXwS6HReH9bqTmFP`. The dashboard, lab and health endpoint passed checks on the staged deployment. Temporary CLI access was revoked, zero entries remained, and Vercel promoted this deployment to the public domain.
+
+The **Simulate the future** button above the Risk history chart opens the lab. Four example paths and a custom path use the same deterministic six-factor index over 24 hours or 7, 30 or 90 calendar days. The lab includes an adjustable transition time, explicit factor changes, four event templates, a comparison with earlier simulated windows, and CSV export. The event templates use fixed assumptions. There are no calibrated forecasts, price predictions, model calls or changes to published scores. See [scenario methodology](docs/METHODOLOGY.md#scenario-lab).
+
+## Previous releases
 
 Vercel deployment `dpl_2u9gDBicN6TCBdaikohy8RmArHDb` was staged without the public domain. The staged dashboard and donation page were checked for the invitation, simulated data label, donation link and all three wallet addresses. The temporary CLI access was revoked and zero automation entries remained. The same deployment was then promoted.
 
 The initial baseline deployment used `--prod --skip-domain` for a protected staged build, verified homepage, latest, widget and health, then promoted deployment `dpl_HcefsuEYHcLkDtZWp5b5dEiwZnKR`. Its temporary Vercel CLI automation grant was revoked and production authentication settings were left unchanged. The current revision was deployed after the production build; its public verification is listed below.
 
-The prior four-test suite also checked 390px navigation, generated previews and iframe configuration. That release verified the public health endpoint, all eight v1 routes, JavaScript and Python clients, and a French compact light widget embedded from a separate local HTTP origin. Its embedding policy allows network origins. Chrome correctly blocked a test on an opaque about:blank parent. Use HTTP or HTTPS for the parent site. See [recorded public responses](docs/DEPLOYMENT_CHECK.json). The current six-test suite and current revision checks appear below.
+The initial release verified all eight v1 routes, JavaScript and Python clients, and a French compact light widget embedded from a separate local HTTP origin. Chrome blocked a test on an opaque about:blank parent. Use HTTP or HTTPS for the parent site. See [recorded public responses](docs/DEPLOYMENT_CHECK.json).
 
 This release is an experimental research application. The deployed configuration uses the fixed, clearly identified synthetic scenario. The historical lab separately displays an attributed US Treasury replay. The project is not ready for public live global scoring. No funds spent, paid services added, external messages sent or exchange permissions requested.
 
@@ -30,12 +36,12 @@ This release is an experimental research application. The deployed configuration
 | npm run spec                    | Generated public/openapi.json.                                                                             |
 | npm run lint                    | Passed after correcting internal links.                                                                    |
 | npm run typecheck               | Passed. Next production compilation also checked strict types.                                             |
-| npm test -- --reporter=verbose  | 16 passed across two suites, including the optional three-feed archive integration and SSIE/support checks. |
+| npm test                       | 35 passed across five suites, including scenario aggregation, clamping, time alignment, replay windows and local question parsing. |
 | python -m pytest research -q    | 4 passed with Python 3.12.                                                                                 |
 | python research/study.py        | Completed on 20 annual files. Saved results, hashes and chart data.                                        |
 | python research/walk_forward.py | All 288 weighted scores match within 0.00501. All 29 observations missing news were withheld.              |
 | npm run build                   | Passed. Next 16.5.2, webpack, 16 static pages generated plus dynamic routes.                               |
-| npm run e2e                     | 6 passed against the public production domain in Chrome: desktop, mobile, widget, voluntary support, SSIE controls and public page/API checks. |
+| npm run e2e                     | All 8 passed locally and on the public Vercel domain. Chrome covered desktop and mobile layouts, all horizons, partial transitions, event and factor inputs, export, reset, wallet copying, the widget, SSIE and public routes. |
 | Live-mode disconnected server   | Health 503, unavailable score, zero coverage, browser live label and no scenario fallback.                 |
 
 The database tests executed the migration twice on embedded PostgreSQL (PGlite), exercised worker replay, partial and total provider failures, stale output and Telegram opt-in with a mock sender. Real downloaded XML yielded 18 recent event clusters and a Treasury curve diagnostic while leaving global scoring unavailable. Unit controls cover singular and abnormal correlation, missing values, duplicate news, AI disagreement, invalid references, request limits and authentication. No testing of a managed database, actual Telegram delivery, hosted LLM inference, TradingView compilation, Docker runtime or GitHub-hosted CI is claimed.
