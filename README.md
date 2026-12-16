@@ -31,4 +31,10 @@ The browser suite uses installed Chrome locally. CI installs Playwright Chromium
 
 [Architecture](docs/ARCHITECTURE.md) · [Sources](docs/DATA_SOURCES.md) · [Model](docs/METHODOLOGY.md) · [Protocol](research/PROTOCOL.md) · [Integrations](integrations/README.md) · [Build report](BUILD_REPORT.md)
 
-[Spectral lab](https://swanclock-ai.vercel.app/ssie) · [Support research](https://swanclock-ai.vercel.app/support) · [SSIE research notes](docs/SSIE_RESEARCH_NOTES.md)
+[Scenario Lab](https://swanclock-ai.vercel.app/scenarios) · [Spectral lab](https://swanclock-ai.vercel.app/ssie) · [Support research](https://swanclock-ai.vercel.app/support) · [SSIE research notes](docs/SSIE_RESEARCH_NOTES.md)
+
+## Scenario Lab
+
+Click **Simulate the future** above Risk history or open `/scenarios`. Select 24 hours, 7, 30 or 90 calendar days. Choose a preset, adjust the six factor shifts or try `Market stress +20, liquidity stress +10`. Set the time to full effect independently of the horizon. Export CSV includes all paths and their starting and target factors. Reset restores the initial seven-day comparison.
+
+The four event examples use explicit assumptions. The parser runs locally and rejects unsupported queries. It requires no model key. See [scenario methodology](docs/METHODOLOGY.md#scenario-lab) for the timing, limitations and replay rules.

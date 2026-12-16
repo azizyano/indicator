@@ -1,0 +1,351 @@
+.scenario-page {
+  --path-recovery: var(--green);
+  --path-base: var(--cyan);
+  --path-bearish: var(--orange);
+  --path-extreme: var(--red);
+  --path-custom: var(--purple);
+  padding-top: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.scenario-page p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.scenario-page :is(.scenario-back, .scenario-method, .scenario-impact a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--purple);
+  font-size: 13px;
+}
+.scenario-method {
+  margin-top: var(--gap);
+}
+.scenario-page .scenario-back {
+  color: var(--muted);
+}
+.scenario-page a:hover {
+  text-decoration: underline;
+}
+.scenario-offline {
+  margin-top: 20px;
+}
+.scenario-offline p {
+  margin: 12px 0;
+}
+.scenario-header,
+.scenario-toolbar,
+.scenario-caption,
+.scenario-summary,
+.scenario-factor > span,
+.scenario-factor small,
+.scenario-transition,
+.scenario-replay {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.scenario-header,
+.scenario-replay {
+  flex-wrap: wrap;
+}
+.scenario-header {
+  margin: 12px 0 24px;
+}
+.scenario-title,
+.scenario-actions,
+.scenario-score,
+.scenario-examples,
+.scenario-caption label,
+.scenario-choices button span,
+.scenario-question form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.scenario-title {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.scenario-page :is(.scenario-header, .scenario-question, .scenario-replay) p {
+  margin-top: 6px;
+}
+.scenario-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.94fr) minmax(315px, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+.scenario-left {
+  min-width: 0;
+}
+.scenario-toolbar {
+  flex-wrap: wrap;
+}
+.scenario-summary {
+  margin-top: 20px;
+}
+.scenario-score {
+  gap: 12px;
+}
+.scenario-score strong {
+  font-size: clamp(32px, 3vw, 44px);
+  font-weight: 630;
+  letter-spacing: -0.04em;
+  line-height: 1.3;
+}
+.scenario-score span {
+  font-weight: 580;
+  font-size: 14px;
+  color: var(--path);
+}
+.scenario-anchor {
+  text-align: right;
+}
+.scenario-anchor b {
+  font-size: 20px;
+  font-weight: 550;
+}
+.scenario-caption {
+  font-size: 13px;
+  color: var(--soft);
+  margin: 2px 0 12px;
+}
+.scenario-caption label {
+  cursor: pointer;
+}
+.scenario-page input {
+  accent-color: var(--accent);
+}
+.scenario-plot {
+  height: clamp(252px, 22vw, 330px);
+}
+.scenario-page .scenario-axis-note {
+  font-size: 11.5px;
+  margin: 10px 0 16px;
+}
+.scenario-choices {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+}
+.scenario-choices button {
+  border-radius: 10px;
+  font-size: 12px;
+  text-align: left;
+  padding: 10px 12px;
+  color: var(--soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+}
+.scenario-choices button:hover,
+.scenario-choices button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--path) 65%, var(--edge));
+  background: color-mix(in srgb, var(--path) 8%, var(--surface));
+}
+.scenario-choices button span {
+  gap: 6px;
+}
+.scenario-choices i {
+  width: 8px;
+  height: 8px;
+  background: var(--path);
+  border-radius: 50%;
+  flex: none;
+}
+.scenario-choices b {
+  font-size: 19px;
+  font-weight: 590;
+  display: block;
+  color: var(--text);
+  margin-top: 2px;
+}
+.scenario-page .scenario-description {
+  margin-top: 14px;
+  color: var(--soft);
+}
+.scenario-question,
+.scenario-replay {
+  margin-top: var(--gap);
+}
+.scenario-question form {
+  margin: 14px 0 12px;
+}
+.scenario-question input {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+.scenario-question .btn {
+  min-height: 40px;
+}
+.scenario-examples {
+  flex-wrap: wrap;
+}
+.scenario-examples button {
+  padding: 5px 10px;
+  border-radius: 8px;
+  color: var(--soft);
+  border: 1px solid var(--edge2);
+  font-size: 12px;
+}
+.scenario-examples button:hover {
+  color: var(--purple);
+  background: var(--lift);
+}
+.scenario-question p[role="alert"] {
+  color: var(--orange);
+  margin-top: 12px;
+}
+.scenario-transition {
+  margin: 16px 0 8px;
+  font-size: 13px;
+}
+.scenario-page .scenario-transition select {
+  padding: 7px 9px;
+}
+.scenario-factors > p {
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+.scenario-factor {
+  display: block;
+  padding: 13px 0;
+  border-top: 1px solid var(--edge);
+  font-size: 13px;
+  font-weight: 510;
+}
+.scenario-factor b {
+  color: var(--path);
+  font-weight: 580;
+}
+.scenario-factor small {
+  font-size: 12px;
+  font-weight: 430;
+}
+.scenario-page .scenario-factor input[type="range"] {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  height: 26px;
+  margin: 2px 0;
+  cursor: pointer;
+}
+.scenario-impact {
+  background: var(--bg);
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-top: 6px;
+}
+.scenario-impact strong {
+  font-weight: 570;
+}
+.scenario-impact p {
+  margin-top: 4px;
+}
+.scenario-page .scenario-impact a {
+  display: none;
+}
+.scenario-replay {
+  gap: 22px;
+}
+.scenario-replay > div {
+  flex: 1 1 320px;
+}
+.scenario-replay dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px clamp(20px, 3vw, 50px);
+}
+.scenario-replay dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+.scenario-replay dd {
+  font-size: 16px;
+  font-weight: 580;
+}
+@media (max-width: 1160px) {
+  .scenario-choices button {
+    padding: 8px;
+  }
+  .scenario-choices button span {
+    font-size: 11px;
+  }
+}
+@media (max-width: 980px) {
+  .scenario-grid {
+    grid-template-columns: 1fr;
+  }
+  .scenario-page .scenario-impact a {
+    display: inline-flex;
+    margin-top: 12px;
+  }
+}
+@media (max-width: 650px) {
+  .scenario-choices {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+  }
+  .scenario-choices button {
+    padding: 9px 12px;
+  }
+  .scenario-choices button:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+  .scenario-choices button span {
+    font-size: 12px;
+  }
+  .scenario-plot {
+    height: 230px;
+  }
+  .scenario-header {
+    margin-bottom: 16px;
+  }
+  .scenario-actions {
+    margin-left: -6px;
+  }
+  .scenario-title {
+    gap: 9px;
+  }
+  .scenario-title h1 {
+    font-size: 25px;
+  }
+  .scenario-page .scenario-summary p {
+    font-size: 11px;
+  }
+  .scenario-score {
+    gap: 7px;
+  }
+  .scenario-score span,
+  .scenario-caption {
+    font-size: 12px;
+  }
+  .scenario-anchor b {
+    font-size: 17px;
+  }
+  .scenario-question input {
+    font-size: 16px;
+  }
+  .scenario-replay dd {
+    font-size: 14px;
+  }
+}
+@media (max-width: 385px) {
+  .scenario-summary {
+    flex-wrap: wrap;
+  }
+  .scenario-anchor {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .scenario-anchor b {
+    font-size: 12px;
+  }
+}

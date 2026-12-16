@@ -4,6 +4,7 @@ export default function sitemap() {
     "",
     "research",
     "lab",
+    "scenarios",
     "ssie",
     "support",
     "research-notes",

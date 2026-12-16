@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 test("desktop interactions and share link", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -124,11 +125,119 @@ test("SSIE controls demonstrate temperature, smoothing and spectral concentratio
     page.getByText("Causal EWMA half-life · 20 sessions"),
   ).toBeVisible();
 });
+test("Scenario Lab compares horizons and exports the selected assumptions", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/");
+  const launch = page.getByRole("link", { name: "Simulate the future" });
+  await expect(launch).toBeVisible();
+  await expect(
+    page.locator(".history .recharts-area-curve").first(),
+  ).toBeVisible();
+  const placement = await launch.boundingBox();
+  expect(placement!.y + placement!.height).toBeLessThanOrEqual(
+    (await page.locator(".history .plot").boundingBox())!.y,
+  );
+  await launch.click();
+  await expect(
+    page.getByRole("heading", { name: "Scenario Lab" }),
+  ).toBeVisible();
+  await expect(page.getByText("Simulated data")).toBeVisible();
+  const score = page.locator(".scenario-score strong");
+  const curves = page.locator(".scenario-plot .recharts-line-curve");
+  await expect(curves).toHaveCount(5);
+  await expect(score).toHaveText("76.27");
+  for (const label of ["24H", "30D", "90D", "7D"]) {
+    const horizon = page.getByRole("button", { name: label, exact: true });
+    await horizon.click();
+    await expect(horizon).toHaveAttribute("aria-pressed", "true");
+    await expect(score).toHaveText(label === "24H" ? "67.06" : "76.27");
+  }
+  await page.getByRole("button", { name: /Recovery/ }).click();
+  await expect(score).toHaveText("48.02");
+  await page.getByRole("button", { name: /Extreme stress/ }).click();
+  await expect(
+    page.locator(".scenario-factor").filter({ hasText: "(capped)" }),
+  ).toHaveCount(2);
+  await page.getByRole("button", { name: /Base case/ }).click();
+  await expect(score).toHaveText("65.52");
+  await page.getByLabel("Compare paths").uncheck();
+  await expect(curves).toHaveCount(2);
+  await page.getByLabel("Market stress change").press("ArrowRight");
+  await expect(score).toHaveText("65.77");
+  const input = page.getByLabel("Scenario question or factor changes");
+  await input.fill("Market stress +20");
+  await input.press("Enter");
+  await expect(score).toHaveText("70.52");
+  await expect(page.locator(".scenario-impact")).toContainText(
+    "+5.00 index points",
+  );
+  await input.fill("Bitcoin rises 1000%");
+  await input.press("Enter");
+  await expect(page.getByText(/Your simulation is unchanged/)).toBeVisible();
+  await expect(score).toHaveText("70.52");
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export CSV" }).click();
+  const csv = await pending;
+  expect(csv.suggestedFilename()).toMatch(/^swanclock-scenarios-.*\.csv$/);
+  const lines = (await readFile(await csv.path(), "utf8"))
+    .trim()
+    .split(/\r?\n/);
+  expect(lines).toHaveLength(41);
+  expect(lines.at(-1)).toContain(",Custom,7,168,70.52,");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(score).toHaveText("76.27");
+  await expect(curves).toHaveCount(5);
+  await expect(input).toHaveValue("");
+  expect(errors).toEqual([]);
+});
+
+test("mobile Scenario Lab handles event examples and partial shifts", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Simulate the future" }).click();
+  await page.getByRole("button", { name: "Bitcoin drops 20%" }).click();
+  await expect(page.locator(".scenario-score strong")).toHaveText("73.27");
+  await expect(page.locator(".scenario-description")).toContainText(
+    "illustrative assumptions",
+  );
+  await page.getByLabel("Time to full effect").selectOption("30");
+  await expect(page.locator(".scenario-factors")).toContainText("23.3%");
+  await page.getByRole("button", { name: "Oil reaches $150" }).click();
+  await expect(page.getByLabel("Market stress change")).toHaveValue("15");
+  await page.getByRole("button", { name: "Fed raises rates" }).click();
+  await expect(page.getByLabel("Liquidity stress change")).toHaveValue("20");
+  await page
+    .getByRole("button", { name: "Major quantum breakthrough" })
+    .click();
+  await expect(page.getByLabel("Technology disruption change")).toHaveValue(
+    "10",
+  );
+  await page.getByRole("button", { name: "Toggle theme" }).click();
+  for (const width of [320, 390, 768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+        ),
+      )
+      .toBe(true);
+  }
+  await page.getByRole("link", { name: "Risk overview" }).click();
+  await expect(page.locator(".history")).toBeVisible();
+});
+
 test("public pages, error handling, API and preview", async ({ request }) => {
   for (const url of [
     "/",
     "/research",
     "/ssie",
+    "/scenarios",
     "/research-notes",
     "/support",
     "/lab",

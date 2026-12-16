@@ -160,6 +160,7 @@ export function Footer({ telegram }: { telegram?: string }) {
           ["About", "/about"],
           ["Donate to SwanClock", "/support"],
           ["Daily summary", "/daily"],
+          ["Scenario Lab", "/scenarios"],
           ["Source status", "/sources"],
           ["Research notes", "/research-notes"],
           ["API docs", "/api-docs"],

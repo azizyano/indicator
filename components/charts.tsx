@@ -1,4 +1,7 @@
 "use client";
+import Link from "next/link";
+import { GitFork } from "lucide-react";
+import { Button } from "./ui/button";
 import {
   Area,
   ComposedChart,
@@ -188,11 +191,17 @@ export function History({ series }: { series: Point[] }) {
     .filter((r) => Date.parse(r.date) > end - days * 864e5);
   return (
     <section className="panel history">
-      <div className="row">
+      <div className="history-tools">
         <h2>
           Risk history{" "}
           <InfoTip text="Daily scores and a trailing seven-session average. Select the dashed legend to hide the average." />
         </h2>
+        <Button asChild variant="default" className="simulate-link">
+          <Link href="/scenarios">
+            <GitFork aria-hidden="true" />
+            Simulate the future
+          </Link>
+        </Button>
         <div className="switch">
           {[
             [7, "7D"],

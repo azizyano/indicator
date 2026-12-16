@@ -341,6 +341,44 @@ h2 > svg {
 .dial .row {
   min-height: 30px;
 }
+.history-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.history-tools h2 {
+  margin-right: auto;
+}
+.history-tools .simulate-link {
+  min-height: 34px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+.history-tools .simulate-link svg {
+  transform: rotate(90deg);
+}
+@media (max-width: 1130px) {
+  .history-tools {
+    gap: 8px;
+  }
+  .history-tools .switch {
+    order: 1;
+    margin-left: auto;
+  }
+  .history-tools .simulate-link {
+    order: 2;
+    width: 100%;
+  }
+  .history .legend {
+    margin-block: 9px;
+  }
+}
+@media (max-width: 1130px) and (min-width: 781px) {
+  .history-tools .switch button {
+    padding-inline: 8px;
+  }
+}
 .gauge {
   display: block;
   width: 100%;

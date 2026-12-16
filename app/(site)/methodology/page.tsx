@@ -38,6 +38,23 @@ export default function Page() {
           .join(" · ")}
         . Classifications use the unrounded display value.
       </p>
+      <h2 id="scenarios">Scenario Lab</h2>
+      <p>
+        The <Link href="/scenarios">Scenario Lab</Link> starts at the latest
+        complete set of six factor scores. Each assumption adds or subtracts
+        points from a factor, with the target limited to 0–100. Factors move
+        linearly toward their targets over the selected number of calendar days,
+        then stay there. At every step the index uses the same weights shown
+        above. For example, adding 20 points to market stress adds five index
+        points at full effect if the factor stays within bounds.
+      </p>
+      <p>
+        The event examples use fixed, editable assumptions. No historical
+        relationship between an asset price and an index change is assumed.
+        The paths illustrate sensitivity to those choices. Their spread does
+        not measure uncertainty or the probability of future events. Your edits
+        stay in the browser and have no effect on the dashboard or alerts.
+      </p>
       <h2>Surprise Index</h2>
       <p>
         Daily returns are 100 × ln(close / previous close). Standardize each
