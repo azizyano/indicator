@@ -10,3 +10,4 @@
 9. Added Pine v6 source and optional Telegram command handler. No Pine compiler or messaging credentials available.
 10. research/study.py ran on 20 annual files. The rate-only study underperformed volatility. See research/results.json. No global predictive test was possible.
 11. Production build and strict type generation passed. 12 Vitest checks, four pytest tests and four production Chrome tests passed. Fixed negative zero in numeric output, tooltip wrapping on mobile and two internal link lint findings. No paid services or external messages used.
+12. Vercel required production for the initial deployment. Staged without a domain, verified four protected routes, then promoted. All four public Playwright tests passed. Verified both API clients, all eight v1 reads and an independent HTTP embed. Removed temporary CLI automation access. Hosted demo has no database. See BUILD_REPORT.md.
