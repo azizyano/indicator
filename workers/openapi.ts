@@ -1,0 +1,92 @@
+import { writeFileSync } from "node:fs";
+import { paths } from "../lib/api";
+const n = { type: ["number", "null"] },
+  s = { type: "string" },
+  obj = { type: "object" },
+  list = { type: "array", items: obj };
+const fields = {
+  score: n,
+  status: s,
+  modelVersion: s,
+  observedAt: { type: ["string", "null"] },
+  calculatedAt: { type: ["string", "null"] },
+  mode: s,
+  coverage: n,
+  confidence: n,
+  classification: s,
+  drivers: list,
+  freshness: s,
+  surprise: n,
+  narrative: n,
+  momentum: { type: ["object", "null"] },
+};
+const point = {
+  type: "object",
+  required: Object.keys(fields),
+  properties: fields,
+};
+const parameters = ["from", "to", "limit", "offset"].map((name, i) => ({
+  name,
+  in: "query",
+  schema:
+    i < 2
+      ? { type: "string", format: "date" }
+      : {
+          type: "integer",
+          minimum: i === 2 ? 1 : 0,
+          maximum: i === 2 ? 100 : 100000,
+        },
+}));
+const routes = Object.fromEntries(
+  [...paths, "health"].map((p) => {
+    const data =
+      p === "indicators/latest"
+        ? point
+        : p === "indicators/history"
+          ? { type: "array", items: point }
+          : p === "anomalies" || p === "methodology"
+            ? obj
+            : list;
+    const schema =
+      p === "health"
+        ? {
+            type: "object",
+            required: ["status", "mode", "database", "freshness"],
+          }
+        : {
+            type: "object",
+            required: ["meta", "data"],
+            properties: { meta: obj, data },
+          };
+    return [
+      (p === "health" ? "/api/" : "/api/v1/") + p,
+      {
+        get: {
+          summary: p,
+          parameters: p === "health" ? [] : parameters,
+          responses: {
+            200: {
+              description: "Snapshot response",
+              content: { "application/json": { schema } },
+            },
+            400: { description: "Invalid query" },
+            429: { description: "Request limit" },
+            503: { description: "Database unavailable" },
+          },
+        },
+      },
+    ];
+  }),
+);
+writeFileSync(
+  "public/openapi.json",
+  JSON.stringify(
+    {
+      openapi: "3.1.0",
+      info: { title: "SwanClock AI", version: "1.0.0" },
+      paths: routes,
+    },
+    null,
+    2,
+  ),
+);

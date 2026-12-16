@@ -1,0 +1,31 @@
+//@version=6
+indicator("SwanClock Lite | Markets only", overlay=false, precision=1)
+riskAsset = input.symbol("AMEX:SPY", "Risk asset")
+defensive = input.symbol("AMEX:GLD", "Defensive asset")
+volSymbol = input.symbol("CBOE:VIX", "Volatility")
+window = input.int(126, "Rank window", minval=60, maxval=500)
+alerts = input.bool(false, "Enable alerts")
+a = request.security(riskAsset, timeframe.period, close, gaps=barmerge.gaps_on, lookahead=barmerge.lookahead_off)
+b = request.security(defensive, timeframe.period, close, gaps=barmerge.gaps_on, lookahead=barmerge.lookahead_off)
+v = request.security(volSymbol, timeframe.period, close, gaps=barmerge.gaps_on, lookahead=barmerge.lookahead_off)
+ra = math.log(a/a[1])
+rb = math.log(b/b[1])
+shift = math.abs(ta.correlation(ra, rb, 20) - ta.correlation(ra, rb, 60)[20])
+divergence = ta.percentrank(shift, window)
+stress = ta.percentrank(-math.log(a/a[5]), window)
+volatility = (ta.percentrank(v, window) + ta.percentrank(ta.stdev(ra, 20), window)) / 2
+risk = na(a) or na(b) or na(v) ? na : 0.4 * stress + 0.3 * volatility + 0.3 * divergence
+velocity = (risk-risk[3])/3
+col = risk >= 80 ? color.red : risk >= 60 ? color.orange : risk >= 40 ? color.yellow : risk >= 20 ? color.aqua : color.green
+plot(risk, "Lite stress", color=col, linewidth=2, style=plot.style_linebr)
+plot(velocity, "Momentum", color=color.purple, style=plot.style_histogram)
+plot(divergence, "Divergence", display=display.data_window)
+plot(volatility, "Volatility", display=display.data_window)
+hline(20, "Stable")
+hline(40, "Caution")
+hline(60, "Elevated")
+hline(80, "Extreme")
+crossed = ta.crossover(risk, 60)
+surprise = ta.crossover(divergence, 90)
+alertcondition(alerts and barstate.isconfirmed and crossed, "Elevated", "Lite stress crossed 60")
+alertcondition(alerts and barstate.isconfirmed and surprise, "Divergence", "Lite divergence crossed 90")

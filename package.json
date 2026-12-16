@@ -1,0 +1,53 @@
+{
+  "name": "swanclock-ai",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "migrate": "tsx --env-file-if-exists=.env.local db/migrate.ts",
+    "ingest": "tsx --env-file-if-exists=.env.local workers/run.ts",
+    "fixtures": "tsx workers/fixtures.ts",
+    "spec": "tsx workers/openapi.ts"
+  },
+  "dependencies": {
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "lucide-react": "1.93.0",
+    "recharts": "3.11.3",
+    "zod": "4.6.7",
+    "drizzle-orm": "0.45.4",
+    "postgres": "4.3.0",
+    "fast-xml-parser": "5.12.1",
+    "@radix-ui/react-slot": "1.5.3",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "tailwind-merge": "3.7.3",
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/jetbrains-mono": "5.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@electric-sql/pglite": "0.6.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "tailwindcss": "4.3.5",
+    "eslint-config-next": "16.5.2",
+    "tsx": "4.23.16",
+    "vitest": "5.1.2",
+    "prettier": "3.10.3",
+    "eslint": "9.39.5",
+    "typescript": "5.9.3",
+    "@types/node": "22.20.8"
+  }
+}

@@ -1,0 +1,112 @@
+import {
+  Clock3,
+  ArrowUpRight,
+  ArrowDownRight,
+  ChevronRight,
+  CodeXml,
+} from "lucide-react";
+import Link from "next/link";
+import { read } from "@/lib/data/read";
+import { Gauge } from "@/components/gauge";
+import { History } from "@/components/charts";
+import { Mode, InfoTip, Share } from "@/components/common";
+import {
+  Metrics,
+  Factors,
+  Divergence,
+  Evidence,
+  Developments,
+  signed,
+} from "@/components/panels";
+export const dynamic = "force-dynamic";
+export default async function Home() {
+  const data = await read(),
+    p = data.point,
+    demo = data.mode === "simulated",
+    change = p.momentum?.short;
+  const time = data.calculated ? new Date(data.calculated) : null;
+  return (
+    <>
+      <div className="heading">
+        <div>
+          <h1>Risk overview</h1>
+          <Mode demo={demo} />
+        </div>
+        <div>
+          <span className="time">
+            <Clock3 />
+            {time
+              ? (demo ? "Scenario · " : "Updated ") +
+                time.toLocaleDateString("en-US", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                  timeZone: "UTC",
+                }) +
+                " · " +
+                time.toISOString().slice(11, 16) +
+                " UTC"
+              : "No successful update"}
+          </span>
+          <Share date={p.time} mode={data.mode} />
+        </div>
+      </div>
+      {!demo && (
+        <div className="notice">
+          Global index {data.freshness} · {p.coverage}% factor coverage.{" "}
+          {data.curve
+            ? "Treasury-only anomaly " +
+              data.curve.score +
+              " on " +
+              data.curve.time.slice(0, 10) +
+              ". "
+            : ""}
+          <Link href="/sources">Check sources ↗</Link>
+        </div>
+      )}
+      <div className="hero">
+        <section className="panel dial">
+          <div className="row">
+            <h2>
+              SwanClock Index{" "}
+              <InfoTip text="Weighted global stress on a 0–100 scale. The risk bands describe observations and do not predict crashes." />
+            </h2>
+            <Link
+              className="iconlink"
+              href="/methodology"
+              aria-label="Index methodology"
+            >
+              <ArrowUpRight />
+            </Link>
+          </div>
+          <Gauge score={p.score} />
+          <div className="dial-bottom">
+            {change === undefined ? (
+              "Insufficient coverage"
+            ) : (
+              <>
+                <span className={change >= 0 ? "negative" : "positive"}>
+                  {change >= 0 ? <ArrowUpRight /> : <ArrowDownRight />}
+                  {signed(change)} pts
+                </span>
+                vs previous session
+              </>
+            )}
+          </div>
+        </section>
+        <History series={data.series} />
+      </div>
+      <Metrics data={data} />
+      <div className="twocol">
+        <Factors point={p} />
+        <Divergence data={data} />
+        <Developments data={data} />
+        <Evidence data={data} />
+      </div>
+      <Link href="/builder" className="panel banner">
+        <CodeXml />
+        Embed SwanClock on your site <ChevronRight />
+      </Link>
+    </>
+  );
+}

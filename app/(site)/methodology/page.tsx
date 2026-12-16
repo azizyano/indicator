@@ -1,0 +1,111 @@
+import Link from "next/link";
+import { labels, weights, bands, version } from "@/lib/scoring/model";
+export const metadata = {
+  title: "Methodology and validation",
+  description:
+    "How experimental SwanClock indicators are calculated, what data they require and how the historical rates study performed.",
+};
+export default function Page() {
+  return (
+    <article className="prose">
+      <h1>Methodology</h1>
+      <p>{version} · Experimental shadow model</p>
+      <p>
+        SwanClock describes observed stress. A score of 70 does not mean a 70%
+        chance of a crash. The simulated series uses generated trading sessions
+        and events to exercise all six components. Live publication requires
+        full verified coverage.
+      </p>
+      <h2>Global index</h2>
+      <p>
+        Multiply each factor by its weight, then add the six contributions. The
+        panel uses equity, technology, gold, dollar, crypto, bond, cybersecurity
+        and quantum proxies. The model requires positive aligned prices and
+        skips publication for incomplete panels. It does not fill missing closes
+        with zero returns.
+      </p>
+      <div className="panel">
+        {labels.map((label, i) => (
+          <div className="row py-1" key={label}>
+            {label}
+            <strong>{weights[i] * 100}%</strong>
+          </div>
+        ))}
+      </div>
+      <p>
+        {bands
+          .map((b, i) => i * 20 + "–" + (i === 4 ? 100 : i * 20 + 19) + " " + b)
+          .join(" · ")}
+        . Classifications use the unrounded display value.
+      </p>
+      <h2>Surprise Index</h2>
+      <p>
+        Daily returns are 100 × ln(close / previous close). Standardize each
+        against 80 preceding returns using the median and 1.4826 × median
+        absolute deviation. Fall back to standard deviation or 10⁻⁸ for a flat
+        window. Clip z to ±10.
+      </p>
+      <p>
+        Compare the latest 20-session correlation matrix with the first 60 rows
+        of the reference window. Let S be the largest absolute pair shift and C
+        the reference correlation matrix. Set R = 0.85 C + 0.15 I. D = √(zᵀ R⁻¹
+        z / asset count). E is the root mean squared residual after projection
+        onto the dominant eigenvector of R.
+      </p>
+      <p>
+        V averages 10-session volatility relative to the preceding 80 sessions.
+        B compares means over the last 5 and earlier 75 reference returns in
+        standard deviation units. The raw statistic is D + 0.45 E + 2 S + 0.4 B
+        + 0.5 V + 0.012 × narrative. Rank against 60 to 252 earlier
+        observations. Surprise measures unusual behavior in either direction.
+      </p>
+      <h2>Factor definitions</h2>
+      <p>
+        Clamp all components to 0–100. Market stress equals 25 + 25 × max(V − 1,
+        0) − 12 × mean equity z + 5 D. Technology and geopolitics use half the
+        severity sum for each topic. The funding input is an externally
+        normalized liquidity series. Its live calibration is pending.
+      </p>
+      <p>
+        Group similar titles before counting stories. A is the positive part of
+        the robust 30-session volume z plus one quarter of the change in report
+        count. Narrative shock equals 8 A + 6 per novel story + 4 per distinct
+        non-social publisher + 3 per region + half mean severity − 4 per
+        disputed or social item. Publisher variety alone cannot confirm a story.
+        Scenario severities are generated, and the live headline filter only
+        prioritizes reviews.
+      </p>
+      <h2>Momentum and confidence</h2>
+      <p>
+        Momentum tracks one- and 20-session changes, three-session average
+        velocity, its difference from the preceding three sessions and the
+        current run at 60 or higher. Confidence multiplies available factor
+        weight by weighted quality. Reliability accounts for 35%, freshness 30%,
+        corroboration 15%, model agreement 10% and validation performance 10%.
+        Unknown evidence earns zero. Simulation uses a fixed 95% reliability
+        assumption and publisher breadth as a proxy.
+      </p>
+      <h2>Validation and limits</h2>
+      <p>
+        In 1,734 eligible later-vintage Treasury windows from 2020, rate
+        surprise achieved 13.4% precision and 11.98% recall. Volatility achieved
+        24.19% and 23.96%. These results describe rate movements only. The
+        global model has no validated predictive track record. Event selection,
+        overlapping windows, revised archives and unstable correlations limit
+        interpretation.
+      </p>
+      <p>
+        Live ingestion records actual retrieval times. A missing update after 24
+        hours or observations older than four days suppress the current global
+        reading. Agency feed status uses a seven-day publication window. The
+        synthetic clock is fixed and never switches into live mode
+        automatically.
+      </p>
+      <p>
+        <Link href="/sources">Source registry</Link> ·{" "}
+        <Link href="/lab">Historical results</Link> ·{" "}
+        <Link href="/api-docs">API documentation</Link>
+      </p>
+    </article>
+  );
+}

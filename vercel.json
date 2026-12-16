@@ -1,0 +1,1 @@
+{"$schema":"https://openapi.vercel.sh/vercel.json","framework":"nextjs","buildCommand":"npm run build","headers":[{"source":"/widget","headers":[{"key":"Vercel-CDN-Cache-Control","value":"public, s-maxage=300, stale-while-revalidate=60"}]}]}

@@ -1,0 +1,17 @@
+research/*.py
+tests/
+test-results/
+.local/
+.venv/
+docs/
+.git/
+.env*
+*.log
+playwright-report/
+__pycache__/
+next-env.d.ts
+.next/
+node_modules/
+*.tsbuildinfo
+.pytest_cache/
+.github/

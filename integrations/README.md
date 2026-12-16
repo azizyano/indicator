@@ -1,0 +1,7 @@
+# Integrations
+
+Paste SwanClockLite.pine in the TradingView Pine editor, save, add to a daily chart with matching trading sessions and select entitled symbols. Use Create alert after enabling alert conditions. The script uses [Pine v6 security requests](https://www.tradingview.com/pine-script-docs/concepts/other-timeframes-and-data/) with gaps and no lookahead. It is a separate price-only heuristic. It has no external API, AI or news access. Insufficient history, trading calendars and subscription permissions can cause gaps. Compilation has not been verified in TradingView.
+
+Run node integrations/client.mjs BASE_URL or python integrations/client.py BASE_URL. Use /builder to generate a widget or public/embed.js with data-theme, data-indicator, data-lang, data-layout, data-width and data-chart attributes.
+
+For Telegram set token, username and a distinct random webhook secret. Configure [setWebhook](https://core.telegram.org/bots/api#setwebhook) on the operator side with the HTTPS /api/telegram URL and secret_token. Use private chat commands /start /status /risk /surprise /why /subscribe /unsubscribe. Only /subscribe opts in. Alert cooldown and thresholds are environment settings. The verified-event hook notify(db, reviewedEventId) is reserved for manually reviewed IDs. No automatic verification or broadcast is enabled. Delivery is best effort, with a reservation before dispatch. For substantial audiences use a queue on the long-running worker. No messages sent in tests.
