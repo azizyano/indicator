@@ -158,7 +158,7 @@ export function Footer({ telegram }: { telegram?: string }) {
       <div className="footerlinks">
         {[
           ["About", "/about"],
-          ["Support research", "/support"],
+          ["Donate to SwanClock", "/support"],
           ["Daily summary", "/daily"],
           ["Source status", "/sources"],
           ["Research notes", "/research-notes"],

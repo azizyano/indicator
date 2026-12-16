@@ -57,24 +57,43 @@ test("embeddable widget supports French and compact mode", async ({
   );
   expect(response.headers()["x-frame-options"]).toBeFalsy();
 });
-test("voluntary support page shows checked wallet addresses and clear terms", async ({
+test("traders can reach voluntary donations from the dashboard and copy the right address", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/support");
+  await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Support SwanClock research" }),
+    page.getByRole("heading", { name: /profitable trade/i }),
   ).toBeVisible();
+  await page.getByRole("link", { name: "Donate", exact: true }).click();
+  await expect(page).toHaveURL(/\/support$/);
+  await expect(
+    page.getByRole("heading", { name: "Donate to SwanClock" }),
+  ).toBeVisible();
+  await expect(page.getByText("Donations are optional")).toBeVisible();
   await expect(page.getByText("not a registered charity")).toBeVisible();
   await expect(
     page.getByText("Wallet ownership has not been independently verified."),
   ).toBeVisible();
-  for (const address of [
-    "0xb16b77C16773DEF8fA279A1228Eba9308eCD7841",
-    "bc1qkqulhntwlftr9se2j9csw6mzvd2kfcwvchyjw8",
-    "E8RGC3D8jJinH9H42vzzw7v7syMtGtj8WmnAzxT2oHBM",
-  ])
+  // Capture the button's output without changing the machine's clipboard.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (value: string) => {
+          document.body.dataset.copied = value;
+        },
+      },
+    });
+  });
+  for (const [network, address] of [
+    ["EVM", "0xb16b77C16773DEF8fA279A1228Eba9308eCD7841"],
+    ["BTC", "bc1qkqulhntwlftr9se2j9csw6mzvd2kfcwvchyjw8"],
+    ["SOL", "E8RGC3D8jJinH9H42vzzw7v7syMtGtj8WmnAzxT2oHBM"],
+  ]) {
     await expect(page.getByText(address, { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: `Copy ${network} address` }).click();
+    await expect(page.locator("body")).toHaveAttribute("data-copied", address);
+  }
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth + 1,

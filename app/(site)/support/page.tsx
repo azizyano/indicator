@@ -1,11 +1,11 @@
-import { HeartHandshake, ShieldCheck } from "lucide-react";
+import { HeartHandshake } from "lucide-react";
 import { CopyButton } from "@/components/common";
 import { supportWallets } from "@/lib/support";
 
 export const metadata = {
-  title: "Support SwanClock research",
+  title: "Donate to SwanClock",
   description:
-    "Optional contributions help cover SwanClock research and hosting.",
+    "Make a voluntary donation to support SwanClock research and hosting with Bitcoin, an EVM wallet or Solana.",
 };
 
 export default function SupportPage() {
@@ -14,37 +14,25 @@ export default function SupportPage() {
       <div className="support-title">
         <HeartHandshake aria-hidden="true" />
         <div>
-          <h1>Support SwanClock research</h1>
+          <h1>Donate to SwanClock</h1>
           <p>
-            If this project helps your research, you can make a voluntary
-            contribution toward hosting and continued open research.
+            If SwanClock helped you make a profitable trade, consider a small
+            donation. Your support helps cover hosting and research so the
+            indicator can stay free for everyone.
           </p>
         </div>
       </div>
 
-      <div className="support-notice">
-        <ShieldCheck aria-hidden="true" />
-        <div>
-          <strong>
-            Project support, sent directly to the provided wallets
-          </strong>
-          <p>
-            These are personal project-support addresses, not a registered
-            charity. Contributions are optional and do not provide investment
-            advice, guaranteed results, paid access, or influence over research.
-            No tax-deductible receipt is offered.
-          </p>
-        </div>
-      </div>
-
-      <h2>Choose the matching network</h2>
-      <p>
-        Crypto transfers are generally irreversible. Check the address and
-        network in your wallet before confirming. A small test transfer can help
-        confirm the destination.
+      <p className="support-notice">
+        Donations are optional and go directly to the project owner. SwanClock
+        is not a registered charity and does not issue tax receipts. The
+        indicator is experimental and cannot guarantee profits.
       </p>
+
+      <h2>Choose your network</h2>
       <p>
-        Address syntax has been checked. Wallet ownership has not been
+        Check the network and address in your wallet before sending. Crypto
+        transfers are generally irreversible. Wallet ownership has not been
         independently verified.
       </p>
       <div className="support-wallets">
@@ -60,14 +48,15 @@ export default function SupportPage() {
             <code>{wallet.address}</code>
             <div className="row">
               <small>{wallet.note}</small>
-              <CopyButton value={wallet.address} label="Copy address" />
+              <CopyButton
+                value={wallet.address}
+                label={`Copy ${wallet.label} address`}
+              />
             </div>
           </section>
         ))}
       </div>
-      <p className="support-thanks">
-        Thank you for supporting transparent, independent research.
-      </p>
+      <p>Thank you for helping keep SwanClock free.</p>
     </article>
   );
 }

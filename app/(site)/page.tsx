@@ -4,8 +4,10 @@ import {
   ArrowDownRight,
   ChevronRight,
   CodeXml,
+  Heart,
 } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { read } from "@/lib/data/read";
 import { Gauge } from "@/components/gauge";
 import { History } from "@/components/charts";
@@ -97,6 +99,18 @@ export default async function Home() {
         <History series={data.series} />
       </div>
       <Metrics data={data} />
+      <aside className="panel support-banner" aria-label="Support SwanClock">
+        <div>
+          <h2>Did SwanClock help you make a profitable trade?</h2>
+          <p>Consider a small donation to help keep the indicator free.</p>
+        </div>
+        <Button asChild variant="default">
+          <Link href="/support">
+            <Heart aria-hidden="true" />
+            Donate
+          </Link>
+        </Button>
+      </aside>
       <div className="twocol">
         <Factors point={p} />
         <Divergence data={data} />
@@ -106,9 +120,6 @@ export default async function Home() {
       <Link href="/builder" className="panel banner">
         <CodeXml />
         Embed SwanClock on your site <ChevronRight />
-      </Link>
-      <Link href="/support" className="panel banner support-banner">
-        Support independent research <ChevronRight />
       </Link>
     </>
   );
