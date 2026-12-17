@@ -1,16 +1,20 @@
 # SwanClock AI build report
 
-Engineering snapshot · 2026-12-17 UTC · Daily chart source commit [e2aa73d](https://github.com/azizyano/indicator/commit/e2aa73d191e29e599efb85662211c5ef868d86f1) includes Scenario Lab and the donation update.
+Engineering snapshot · 2026-12-17 UTC · Published market data source commit [8bb9a80](https://github.com/azizyano/indicator/commit/8bb9a805084ebd5fbfb5416aa8f1ee3bb6b6f93b)
 
 ## Release status
 
-[Public website](https://swanclock-ai.vercel.app) · [Scenario Lab](https://swanclock-ai.vercel.app/scenarios) · [Indicator API](https://swanclock-ai.vercel.app/api/v1/indicators/latest) · [Historical lab](https://swanclock-ai.vercel.app/lab) · [Widget builder](https://swanclock-ai.vercel.app/builder) · [Health](https://swanclock-ai.vercel.app/api/health)
+[Public website](https://swanclock-ai.vercel.app) · [Market data API](https://swanclock-ai.vercel.app/api/v1/markets) · [Source status](https://swanclock-ai.vercel.app/sources) · [Scenario Lab](https://swanclock-ai.vercel.app/scenarios) · [Indicator API](https://swanclock-ai.vercel.app/api/v1/indicators/latest) · [Historical lab](https://swanclock-ai.vercel.app/lab) · [Widget builder](https://swanclock-ai.vercel.app/builder) · [Health](https://swanclock-ai.vercel.app/api/health)
+
+Vercel deployment `dpl_9Ds2xiL32b9ADpwfmmVEJ23rCGQv` opens with the OFR Financial Stress Index, ECB euro reference rates, Treasury yields and Federal Reserve releases. The overview provides a simulation toggle and a Source status page with each feed's date and retrieval time. Preview checks confirmed all four feeds, both overview views and the market API. Temporary preview access was removed.
+
+An independent Python calculation using the official OFR download reproduced the dashboard rank of 87.3 for the December 15 reading of −1.317. The published category and regional contributions each summed to −1.317. OFR's observation date reflects its two-business-day publication lag.
+
+## Previous releases
 
 The [daily chart release](https://swanclock-ai.vercel.app) uses Vercel deployment `dpl_2NTTHMmR4QJfL8BmwV4GX98dcDfu`. Its staged dashboard showed 17/12/2026 for the simulation and 16/12/2026 for the 4.90% Treasury yield. The staged API returned the same simulation day. The latest yield matched the [Treasury data](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2026). Temporary CLI access was revoked and zero entries remained.
 
 The index adds a synthetic session at midnight UTC even on weekends. Open dashboards refresh hourly and when returning after an hour boundary. The separate 10-year Treasury chart only plots published observations. No daily deployment, database provisioning or scheduled task is required for either chart.
-
-## Previous releases
 
 The Scenario Lab release used Vercel deployment `dpl_DukUUc6iJTTqiXwS6HReH9bqTmFP`. The dashboard, lab and health endpoint passed checks on the staged deployment. Temporary CLI access was revoked, zero entries remained, and Vercel promoted this deployment to the public domain.
 
@@ -22,7 +26,7 @@ The initial baseline deployment used `--prod --skip-domain` for a protected stag
 
 The initial release verified all eight v1 routes, JavaScript and Python clients, and a French compact light widget embedded from a separate local HTTP origin. Chrome blocked a test on an opaque about:blank parent. Use HTTP or HTTPS for the parent site. See [recorded public responses](docs/DEPLOYMENT_CHECK.json).
 
-This release is an experimental research application. The simulated index adds one deterministic point per UTC day. The dashboard shows published 10-year yields separately from the synthetic scenario. The historical lab retains its archived Treasury replay. Live global scoring still requires a complete licensed panel.
+The simulated six-factor index adds one deterministic point per UTC day. The historical lab retains its archived Treasury replay. Publishing the six-factor model with real data still requires a complete licensed panel.
 
 ## Implemented
 
@@ -40,12 +44,12 @@ This release is an experimental research application. The simulated index adds o
 | npm run spec                    | Generated public/openapi.json.                                                                             |
 | npm run lint                    | Passed after correcting internal links.                                                                    |
 | npm run typecheck               | Passed. Next production compilation also checked strict types.                                             |
-| npm test                       | 47 passed across seven suites including UTC rollover, repeatability, partial Treasury feeds, scenario aggregation and local question parsing. |
+| npm test                       | 60 passed across eight suites including source failures, future rows, partial snapshots, stress rank, UTC rollover, scenario aggregation and local question parsing. |
 | python -m pytest research -q    | 4 passed with Python 3.12.                                                                                 |
 | python research/study.py        | Completed on 20 annual files. Saved results, hashes and chart data.                                        |
 | python research/walk_forward.py | All 288 weighted scores match within 0.00501. All 29 observations missing news were withheld.              |
 | npm run build                   | Passed. Next 16.5.2, webpack, 15 static pages generated plus dynamic routes.                               |
-| npm run e2e                     | All 10 passed locally and on the public Vercel domain. Chrome covered daily updates, midnight refresh, dated links, desktop and mobile layouts, Scenario Lab, export, reset, wallet copying, the widget, SSIE and public routes. |
+| npm run e2e                     | All 11 passed locally and on the public Vercel domain. Chrome covered the published dashboard and API, switching views, midnight refresh, dated links, desktop and mobile layouts, Scenario Lab, the widget and public routes. |
 | Live-mode disconnected server   | Health 503, unavailable score, zero coverage, browser live label and no scenario fallback.                 |
 
 The database tests executed the migration twice on embedded PostgreSQL (PGlite), exercised worker replay, partial and total provider failures, stale output and Telegram opt-in with a mock sender. Real downloaded XML yielded 18 recent event clusters and a Treasury curve diagnostic while leaving global scoring unavailable. Unit controls cover singular and abnormal correlation, missing values, duplicate news, AI disagreement, invalid references, request limits and authentication. No testing of a managed database, actual Telegram delivery, hosted LLM inference, TradingView compilation, Docker runtime or GitHub-hosted CI is claimed.
