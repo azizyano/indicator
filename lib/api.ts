@@ -56,7 +56,7 @@ const query = z
     to: z.iso.date().optional(),
   })
   .refine((q) => !q.from || !q.to || q.from <= q.to);
-const headers = {
+export const headers = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
   "Cache-Control":

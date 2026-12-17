@@ -1,5 +1,15 @@
 # Research notes for sc-0.1.0-shadow
 
+## Published market data
+
+The headline chart uses the published [OFR Financial Stress Index](https://www.financialresearch.gov/financial-stress-index/) in its original units. Positive readings indicate above-average stress and negative ones below-average stress. Each observation has separate contributions by category and region. Adding both breakdowns together would double-count stress. OFR reports with a two-business-day lag and can revise past values.
+
+For observation t, take the preceding 252 observations, count one for each reading below the value at t and half for each tie, then multiply by 100/252. This trailing percentile excludes t from its reference distribution. It is a display statistic, separate from the six-factor model. The original series can be below zero even if the recent percentile is high. A short or delayed history suppresses the dial.
+
+ECB euro reference rates are displayed as quoted units per euro and are for information only. Treasury yields are par rates in percent. Federal Reserve releases retain their original publication times. Those feeds provide context without changing the rank, model weights, alert thresholds or Scenario Lab baseline.
+
+## Six-factor index
+
 The [published methodology](../app/(site)/methodology/page.tsx) records the equations and thresholds. See [model record](models/sc-0.1.0-shadow.md), [frozen protocol](../research/PROTOCOL.md), [study results](../research/results.json) and [source registry](DATA_SOURCES.md).
 
 The model requires all six factors. Financial, news, cross-market, technology, geopolitics and liquidity weights are 25, 20, 20, 15, 10 and 10 percent. index(values, weights) allows controlled alternatives summing to one. Contributions are w times component value. A full panel is required. Confidence is a data-quality heuristic and declines with disagreement and missing coverage. Synthetic source reliability and liquidity are fixture parameters. The specialized clocks have no promoted models.

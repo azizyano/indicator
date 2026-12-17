@@ -10,6 +10,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { RefreshClock } from "@/components/refresh-clock";
 import { TreasuryPanel } from "@/components/treasury-panel";
+import { Markets } from "@/components/markets";
+import { env } from "@/lib/security/env";
 import { Button } from "@/components/ui/button";
 import { read } from "@/lib/data/read";
 import { Gauge } from "@/components/gauge";
@@ -24,7 +26,73 @@ import {
   signed,
 } from "@/components/panels";
 export const dynamic = "force-dynamic";
-export default async function Home() {
+function ViewSwitch({ markets }: { markets: boolean }) {
+  return (
+    <div
+      className="switch market-switch"
+      role="group"
+      aria-label="Overview data"
+    >
+      <Link href="/" aria-current={markets ? "page" : undefined}>
+        Market data
+      </Link>
+      <Link
+        href="/?view=simulation"
+        aria-current={!markets ? "page" : undefined}
+      >
+        {env().SWAN_MODE === "demo" ? "Simulation" : "SwanClock Index"}
+      </Link>
+    </div>
+  );
+}
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string }>;
+}) {
+  const markets = (await searchParams).view !== "simulation";
+  return (
+    <>
+      <RefreshClock hourly />
+      {markets ? (
+        <>
+          <div className="heading">
+            <div>
+              <h1>Risk overview</h1>
+              <span className="mode live">
+                <Clock3 />
+                Published data
+              </span>
+            </div>
+            <div>
+              <ViewSwitch markets />
+            </div>
+          </div>
+          <Markets />
+        </>
+      ) : (
+        <IndexOverview />
+      )}
+      <aside className="panel support-banner" aria-label="Support SwanClock">
+        <div>
+          <h2>Did SwanClock help you make a profitable trade?</h2>
+          <p>Consider a small donation to help keep the indicator free.</p>
+        </div>
+        <Button asChild variant="default">
+          <Link href="/support">
+            <Heart aria-hidden="true" />
+            Donate
+          </Link>
+        </Button>
+      </aside>
+      <Link href="/builder" className="panel banner">
+        <CodeXml />
+        Embed the SwanClock Index on your site <ChevronRight />
+      </Link>
+    </>
+  );
+}
+async function IndexOverview() {
   const data = await read(),
     p = data.point,
     demo = data.mode === "simulated",
@@ -32,13 +100,13 @@ export default async function Home() {
   const time = data.calculated ? new Date(data.calculated) : null;
   return (
     <>
-      <RefreshClock hourly />
       <div className="heading">
         <div>
           <h1>Risk overview</h1>
           <Mode demo={demo} />
         </div>
-        <div>
+        <div className="index-controls">
+          <ViewSwitch markets={false} />
           <span className="time">
             <Clock3 />
             {time ? (
@@ -115,28 +183,12 @@ export default async function Home() {
       >
         <TreasuryPanel />
       </Suspense>
-      <aside className="panel support-banner" aria-label="Support SwanClock">
-        <div>
-          <h2>Did SwanClock help you make a profitable trade?</h2>
-          <p>Consider a small donation to help keep the indicator free.</p>
-        </div>
-        <Button asChild variant="default">
-          <Link href="/support">
-            <Heart aria-hidden="true" />
-            Donate
-          </Link>
-        </Button>
-      </aside>
       <div className="twocol">
         <Factors point={p} />
         <Divergence data={data} />
         <Developments data={data} />
         <Evidence data={data} />
       </div>
-      <Link href="/builder" className="panel banner">
-        <CodeXml />
-        Embed SwanClock on your site <ChevronRight />
-      </Link>
     </>
   );
 }

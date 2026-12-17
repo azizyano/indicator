@@ -9,6 +9,32 @@ export default function Page() {
   return (
     <article className="prose">
       <h1>Methodology</h1>
+      <h2 id="published">Published market data</h2>
+      <p>
+        The{" "}
+        <a href="https://www.financialresearch.gov/financial-stress-index/">
+          OFR Financial Stress Index
+        </a>{" "}
+        combines 33 financial variables. Its raw value is positive for
+        above-average stress and negative for below-average stress. OFR
+        publishes with a two-business-day delay. Category contributions and
+        regional contributions are two ways to break down the same index. Values
+        can be revised.
+      </p>
+      <p>
+        SwanClock calculates the dial by comparing the latest OFR value with the
+        previous 252 published observations. Each lower observation contributes
+        one and each tie contributes half. Divide the total by 252 and multiply
+        by 100. This percentile describes relative standing within that window.
+        It measures neither crash probability nor the six-factor score. We
+        withhold the rank for stale or short histories.
+      </p>
+      <p>
+        ECB reference rates, U.S. Treasury yields and Federal Reserve releases
+        retain their own dates. No published data is substituted into the
+        simulation. <Link href="/sources">See source status</Link>.
+      </p>
+      <h2>SwanClock Index</h2>
       <p>{version} · Experimental shadow model</p>
       <p>
         SwanClock describes observed stress. A score of 70 does not mean a 70%

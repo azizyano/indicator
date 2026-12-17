@@ -17,10 +17,70 @@ async function dailyBaseline(request: APIRequestContext) {
   return { date, start, score: data.score };
 }
 
+test("published markets stay separate from the simulation on desktop and mobile", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("link", { name: "Market data", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(page.getByText("Published data", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Global stress rank/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Euro reference rates" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Federal Reserve releases" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Stress contributions" }),
+  ).toBeVisible();
+  await expect(page.getByText("Simulated data", { exact: true })).toHaveCount(
+    0,
+  );
+  const api = await request.get("/api/v1/markets");
+  expect([200, 503]).toContain(api.status());
+  const { data, meta } = await api.json();
+  expect(meta.mode).toBe("published");
+  for (const id of ["ofr", "ecb", "treasury", "fed"]) {
+    expect(["ok", "stale", "unavailable"]).toContain(data[id].status);
+    if (data[id].status === "unavailable") expect(data[id].data).toBeNull();
+  }
+  if (data.ofr.data) {
+    await expect(
+      page.locator(".history .recharts-area-curve").first(),
+    ).toBeVisible();
+    await expect(page.locator(".dial time")).toContainText(
+      data.ofr.observedAt.split("-").reverse().join("/"),
+    );
+    await page.getByRole("button", { name: "1Y", exact: true }).click();
+  }
+  if (data.ecb.data)
+    await expect(page.locator(".fx-block")).toContainText(
+      data.ecb.data.rows.at(-1).USD,
+    );
+  for (const width of [1280, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
+        ),
+      )
+      .toBe(true);
+  }
+  await page.getByRole("link", { name: "Simulation", exact: true }).click();
+  await expect(page.getByText("Simulated data", { exact: true })).toBeVisible();
+  await expect(page.locator(".fx-block")).toHaveCount(0);
+});
+
 test("desktop interactions and share link", async ({ page, request }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
+  await page.goto("/?view=simulation");
   const { date } = await dailyBaseline(request);
   await expect(page.getByText("Simulated data", { exact: true })).toBeVisible();
   await expect(page.locator(".heading .time")).toContainText(
@@ -69,7 +129,7 @@ test("an open chart refreshes across UTC midnight and keeps its range", async ({
   page,
 }) => {
   await page.clock.install({ time: new Date("2026-12-16T23:58:00Z") });
-  await page.goto("/");
+  await page.goto("/?view=simulation");
   const history = page.locator(".history");
   const week = history.getByRole("button", { name: "7D" });
   await week.click();
@@ -89,7 +149,7 @@ test("mobile overview, navigation, research and historical laboratory", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/?view=simulation");
   await expect(
     page.locator(".history .recharts-area-curve").first(),
   ).toBeVisible();
@@ -198,7 +258,7 @@ test("Scenario Lab compares horizons and exports the selected assumptions", asyn
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await page.goto("/?view=simulation");
   const launch = page.getByRole("link", { name: "Simulate the future" });
   await expect(launch).toBeVisible();
   await expect(

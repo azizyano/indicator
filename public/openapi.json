@@ -786,6 +786,45 @@
         }
       }
     },
+    "/api/v1/markets": {
+      "get": {
+        "summary": "markets",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Snapshot response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "meta",
+                    "data"
+                  ],
+                  "properties": {
+                    "meta": {
+                      "type": "object"
+                    },
+                    "data": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query"
+          },
+          "429": {
+            "description": "Request limit"
+          },
+          "503": {
+            "description": "All published feeds unavailable"
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "summary": "health",

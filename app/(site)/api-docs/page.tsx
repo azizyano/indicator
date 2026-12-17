@@ -16,12 +16,27 @@ export default function Page() {
       <p>
         Each v1 response contains meta and data. Read mode, freshness, coverage
         and observedAt before interpreting any score. Null indicates
-        unavailable. In simulated mode a new point is added at midnight UTC
-        each day. These scores describe a fictional market.
-        Freshness and coverage refer to the global panel. A curve-only anomaly
-        is labeled separately.
+        unavailable. In simulated mode a new point is added at midnight UTC each
+        day. These scores describe a fictional market. Freshness and coverage
+        refer to the global panel. A curve-only anomaly is labeled separately.
       </p>
-      <h2>Endpoints</h2>
+      <h2>Published market data</h2>
+      <p>
+        <Link
+          href="/api/v1/markets"
+          target="_blank"
+          rel="noreferrer"
+          prefetch={false}
+        >
+          GET /api/v1/markets
+        </Link>{" "}
+        returns the OFR Financial Stress Index, ECB euro reference rates, the
+        U.S. 10-year Treasury yield and Federal Reserve releases. Each source
+        includes its own status, observation date, retrieval time and link. The
+        endpoint takes no parameters. It returns partial results when possible
+        and HTTP 503 when all four sources are unavailable.
+      </p>
+      <h2>SwanClock endpoints</h2>
       {paths.map((p) => (
         <p key={p}>
           <a href={"/api/v1/" + p}>GET /api/v1/{p}</a>

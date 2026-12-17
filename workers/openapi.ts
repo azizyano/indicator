@@ -38,13 +38,13 @@ const parameters = ["from", "to", "limit", "offset"].map((name, i) => ({
         },
 }));
 const routes = Object.fromEntries(
-  [...paths, "health"].map((p) => {
+  [...paths, "markets", "health"].map((p) => {
     const data =
       p === "indicators/latest"
         ? point
         : p === "indicators/history"
           ? { type: "array", items: point }
-          : p === "anomalies" || p === "methodology"
+          : p === "anomalies" || p === "methodology" || p === "markets"
             ? obj
             : list;
     const schema =
@@ -63,7 +63,7 @@ const routes = Object.fromEntries(
       {
         get: {
           summary: p,
-          parameters: p === "health" ? [] : parameters,
+          parameters: p === "health" || p === "markets" ? [] : parameters,
           responses: {
             200: {
               description: "Snapshot response",
@@ -71,7 +71,12 @@ const routes = Object.fromEntries(
             },
             400: { description: "Invalid query" },
             429: { description: "Request limit" },
-            503: { description: "Database unavailable" },
+            503: {
+              description:
+                p === "markets"
+                  ? "All published feeds unavailable"
+                  : "Database unavailable",
+            },
           },
         },
       },

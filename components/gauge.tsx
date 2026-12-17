@@ -8,10 +8,12 @@ export function Gauge({
   score,
   caption,
   interactive = true,
+  percentile = false,
 }: {
   score: number | null;
   caption?: string;
   interactive?: boolean;
+  percentile?: boolean;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const pos = (n: number, r: number) => {
@@ -37,7 +39,10 @@ export function Gauge({
       viewBox="0 0 360 242"
       role="img"
       aria-label={
-        "Score " + (score ?? "unavailable") + " " + (caption ?? band(score))
+        (percentile ? "OFR stress percentile " : "Score ") +
+        (score ?? "unavailable") +
+        " " +
+        (caption ?? band(score))
       }
       onMouseLeave={() => setHover(null)}
     >
@@ -59,7 +64,9 @@ export function Gauge({
           opacity={hover === null || hover === i ? 1 : 0.46}
           onMouseEnter={() => interactive && setHover(i)}
         >
-          <title>{bands[i]}</title>
+          <title>
+            {percentile ? `Percentile ${i * 20}–${i * 20 + 20}` : bands[i]}
+          </title>
         </path>
       ))}
       {Array.from({ length: 101 }, (_, n) => {
@@ -130,14 +137,22 @@ export function Gauge({
         fontWeight="500"
       >
         {hover === null
-          ? "/ 100"
+          ? percentile
+            ? "percentile · 252 sessions"
+            : "/ 100"
           : hover * 20 + " – " + (hover === 4 ? 100 : hover * 20 + 19)}
       </text>
       <text
         x="180"
         y="224"
         textAnchor="middle"
-        fill={hover === null ? tone(score) : colors[hover]}
+        fill={
+          percentile
+            ? "var(--soft)"
+            : hover === null
+              ? tone(score)
+              : colors[hover]
+        }
         fontWeight="600"
         fontSize="16"
       >

@@ -2,7 +2,9 @@
 
 Detect emerging risks. Understand market anomalies. Stay informed.
 
-Experimental risk research with a public Next.js interface, PostgreSQL ingestion worker and independent Python laboratory. There is no validated global forecast. The default SwanClock Index adds a simulated point at midnight UTC every day, including weekends. A separate chart shows actual [U.S. Treasury](https://home.treasury.gov/treasury-daily-interest-rate-xml-feed) 10-year par yields through the latest published observation. The historical lab is a separate, later-vintage Treasury study.
+Experimental risk research with a public Next.js interface, PostgreSQL ingestion worker and independent Python laboratory. [Market data](https://swanclock-ai.vercel.app/) opens first with the OFR Financial Stress Index, ECB euro reference rates, U.S. Treasury yields and Federal Reserve releases. [GET /api/v1/markets](https://swanclock-ai.vercel.app/api/v1/markets) returns these four published feeds with dates, sources and freshness. No key or database is required for the published view.
+
+The separate [simulation](https://swanclock-ai.vercel.app/?view=simulation) adds a synthetic observation at midnight UTC every day. Scenario Lab, the widget and the v1 index endpoints still use this six-factor dataset in demo mode. Neither the simulation nor the published stress percentile is a forecast. The historical lab is a separate, later-vintage Treasury study.
 
 ## Local setup
 

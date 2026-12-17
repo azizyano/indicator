@@ -8,6 +8,7 @@ import {
   Line,
   CartesianGrid,
   ResponsiveContainer,
+  ReferenceLine,
   Tooltip,
   XAxis,
   YAxis,
@@ -31,12 +32,14 @@ export function Plot({
   comparison = "7-session average",
   mini = false,
   percent = false,
+  stress = false,
 }: {
   rows: Row[];
   main?: string;
   comparison?: string;
   mini?: boolean;
   percent?: boolean;
+  stress?: boolean;
 }) {
   const id = "gradient" + useId().replace(/[^a-z0-9]/gi, "");
   const [average, setAverage] = useState(true);
@@ -110,15 +113,22 @@ export function Plot({
             />
             <YAxis
               hide={mini}
-              width={percent ? 56 : 36}
+              width={percent || stress ? 56 : 36}
               tickMargin={10}
-              domain={percent ? ["auto", "auto"] : [0, 100]}
-              ticks={percent ? undefined : [0, 20, 40, 60, 80, 100]}
+              domain={percent || stress ? ["auto", "auto"] : [0, 100]}
+              ticks={percent || stress ? undefined : [0, 20, 40, 60, 80, 100]}
               tickFormatter={percent ? (value) => value + "%" : undefined}
               tickLine={false}
               axisLine={false}
               tick={{ fontSize: 11, fill: "var(--muted)" }}
             />
+            {stress && (
+              <ReferenceLine
+                y={0}
+                stroke="var(--muted)"
+                strokeDasharray="5 5"
+              />
+            )}
             <Tooltip
               formatter={
                 percent ? (value) => Number(value).toFixed(2) + "%" : undefined
@@ -133,6 +143,7 @@ export function Plot({
               }}
             />
             <Area
+              baseValue={stress ? "dataMin" : undefined}
               name={main}
               dataKey="value"
               type="monotone"
@@ -183,12 +194,21 @@ export function Plot({
     </>
   );
 }
-export function History({ series }: { series: Point[] }) {
+export function History({
+  series,
+  observations,
+}: {
+  series: Point[];
+  observations?: Row[];
+}) {
   const [days, setDays] = useState(90);
   const valid = series.filter((p) => p.score !== null);
-  const end = Date.parse(valid.at(-1)?.time ?? "");
-  const rows = valid
-    .map((p, i) => ({
+  const end = Date.parse(
+    observations?.at(-1)?.date ?? valid.at(-1)?.time ?? "",
+  );
+  const rows = (
+    observations ??
+    valid.map((p, i) => ({
       date: p.time,
       value: p.score!,
       baseline:
@@ -196,16 +216,27 @@ export function History({ series }: { series: Point[] }) {
           ? round(mean(valid.slice(i - 6, i + 1).map((r) => r.score!)))
           : undefined,
     }))
-    .filter((r) => Date.parse(r.date) > end - days * 864e5);
+  ).filter((r) => Date.parse(r.date) > end - days * 864e5);
   return (
     <section className="panel history">
       <div className="history-tools">
         <h2>
-          Risk history{" "}
-          <InfoTip text="Daily scores and a trailing seven-session average. Select the dashed legend to hide the average." />
+          {observations ? "Global stress" : "Risk history"}{" "}
+          <InfoTip
+            text={
+              observations
+                ? "OFR Financial Stress Index in its original units. Zero is average. Positive values indicate above-average stress. The Scenario Lab uses a separate SwanClock baseline."
+                : "Daily scores and a trailing seven-session average. Select the dashed legend to hide the average."
+            }
+          />
         </h2>
         <Button asChild variant="default" className="simulate-link">
-          <Link href="/scenarios">
+          <Link
+            href="/scenarios"
+            title={
+              observations ? "Opens a separate SwanClock simulation" : undefined
+            }
+          >
             <GitFork aria-hidden="true" />
             Simulate the future
           </Link>
@@ -227,13 +258,17 @@ export function History({ series }: { series: Point[] }) {
           ))}
         </div>
       </div>
-      <Plot rows={rows} />
+      <Plot
+        rows={rows}
+        stress={!!observations}
+        main={observations ? "OFR Financial Stress Index" : undefined}
+      />
     </section>
   );
 }
 export function Spark({ values, color }: { values: number[]; color: string }) {
   const id = useId().replace(/[^a-z0-9]/gi, "");
-  if (!values.length) return null;
+  if (values.length < 2) return null;
   const low = Math.min(...values),
     range = Math.max(...values) - low || 1;
   const pts = values.map((v, i) => [
