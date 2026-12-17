@@ -1,4 +1,5 @@
 import { read } from "@/lib/data/read";
+import { RefreshClock } from "@/components/refresh-clock";
 import { Factors, reason } from "@/components/panels";
 import { Mode } from "@/components/common";
 import { Gauge } from "@/components/gauge";
@@ -33,6 +34,7 @@ export default async function Page({ searchParams }: Props) {
     notFound();
   return (
     <>
+      {!q.date && <RefreshClock />}
       <div className="heading">
         <div>
           <h1>Daily summary</h1>

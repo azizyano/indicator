@@ -7,6 +7,9 @@ import {
   Heart,
 } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
+import { RefreshClock } from "@/components/refresh-clock";
+import { TreasuryPanel } from "@/components/treasury-panel";
 import { Button } from "@/components/ui/button";
 import { read } from "@/lib/data/read";
 import { Gauge } from "@/components/gauge";
@@ -29,6 +32,7 @@ export default async function Home() {
   const time = data.calculated ? new Date(data.calculated) : null;
   return (
     <>
+      <RefreshClock hourly />
       <div className="heading">
         <div>
           <h1>Risk overview</h1>
@@ -37,18 +41,15 @@ export default async function Home() {
         <div>
           <span className="time">
             <Clock3 />
-            {time
-              ? (demo ? "Scenario · " : "Updated ") +
-                time.toLocaleDateString("en-US", {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                  timeZone: "UTC",
-                }) +
-                " · " +
-                time.toISOString().slice(11, 16) +
-                " UTC"
-              : "No successful update"}
+            {time ? (
+              <time dateTime={time.toISOString()}>
+                {demo ? "Daily simulation · " : "Updated "}
+                {time.toLocaleDateString("en-GB", { timeZone: "UTC" })}
+                {!demo && " · " + time.toISOString().slice(11, 16)} UTC
+              </time>
+            ) : (
+              "No successful update"
+            )}
           </span>
           <Share date={p.time} mode={data.mode} />
         </div>
@@ -71,7 +72,13 @@ export default async function Home() {
           <div className="row">
             <h2>
               SwanClock Index{" "}
-              <InfoTip text="Weighted global stress on a 0–100 scale. The risk bands describe observations and do not predict crashes." />
+              <InfoTip
+                text={
+                  demo
+                    ? "This 0–100 score uses fictional markets and headlines. A new simulated point appears at midnight UTC every day."
+                    : "Weighted global stress on a 0–100 scale. The risk bands describe observations and do not predict crashes."
+                }
+              />
             </h2>
             <Link
               className="iconlink"
@@ -99,6 +106,15 @@ export default async function Home() {
         <History series={data.series} />
       </div>
       <Metrics data={data} />
+      <Suspense
+        fallback={
+          <section className="panel treasury muted">
+            Loading published Treasury yields…
+          </section>
+        }
+      >
+        <TreasuryPanel />
+      </Suspense>
       <aside className="panel support-banner" aria-label="Support SwanClock">
         <div>
           <h2>Did SwanClock help you make a profitable trade?</h2>

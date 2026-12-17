@@ -1,8 +1,10 @@
 import { TemperatureLab, SpectralLab } from "@/components/ssie-lab";
 import { Mode } from "@/components/common";
-import { demo, read } from "@/lib/data/read";
+import { RefreshClock } from "@/components/refresh-clock";
+import { dailyDemo, read } from "@/lib/data/read";
 import Link from "next/link";
 
+export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Spectral Intelligence research lab",
   description:
@@ -11,9 +13,10 @@ export const metadata = {
 
 export default async function Page() {
   const data = await read();
-  const scenario = demo();
+  const scenario = data.mode === "simulated" ? data : dailyDemo();
   return (
     <>
+      <RefreshClock />
       <div className="heading">
         <div>
           <h1>Spectral Intelligence lab</h1>

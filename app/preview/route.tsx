@@ -38,7 +38,7 @@ export async function GET(req: Request) {
     {
       width: 1200,
       height: 630,
-      headers: { "Cache-Control": "public, max-age=300" },
+      headers: { "Cache-Control": date ? "public, max-age=300" : "no-store" },
     },
   );
 }

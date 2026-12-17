@@ -30,11 +30,13 @@ export function Plot({
   main = "SwanClock",
   comparison = "7-session average",
   mini = false,
+  percent = false,
 }: {
   rows: Row[];
   main?: string;
   comparison?: string;
   mini?: boolean;
+  percent?: boolean;
 }) {
   const id = "gradient" + useId().replace(/[^a-z0-9]/gi, "");
   const [average, setAverage] = useState(true);
@@ -50,15 +52,16 @@ export function Plot({
         )
       ].date,
   );
+  const hasAverage = rows.some((r) => r.baseline !== undefined);
   return (
     <>
-      {!mini && (
+      {!mini && !percent && (
         <div className="legend">
           <span>
             <i />
             {main}
           </span>
-          {rows.some((r) => r.baseline !== undefined) && (
+          {hasAverage && (
             <button onClick={() => setAverage(!average)} aria-pressed={average}>
               <i />
               {comparison}
@@ -97,6 +100,7 @@ export function Plot({
               hide={mini}
               tickFormatter={(v) => dateLabel(v)}
               ticks={ticks}
+              interval="preserveStartEnd"
               tickLine={false}
               axisLine={false}
               tickMargin={12}
@@ -106,15 +110,19 @@ export function Plot({
             />
             <YAxis
               hide={mini}
-              width={36}
+              width={percent ? 56 : 36}
               tickMargin={10}
-              domain={[0, 100]}
-              ticks={[0, 20, 40, 60, 80, 100]}
+              domain={percent ? ["auto", "auto"] : [0, 100]}
+              ticks={percent ? undefined : [0, 20, 40, 60, 80, 100]}
+              tickFormatter={percent ? (value) => value + "%" : undefined}
               tickLine={false}
               axisLine={false}
               tick={{ fontSize: 11, fill: "var(--muted)" }}
             />
             <Tooltip
+              formatter={
+                percent ? (value) => Number(value).toFixed(2) + "%" : undefined
+              }
               cursor={{ stroke: "var(--muted)", strokeDasharray: "4 4" }}
               labelFormatter={(v) => dateLabel(String(v), true)}
               contentStyle={{
@@ -157,7 +165,7 @@ export function Plot({
               }
               activeDot={{ r: 5 }}
             />
-            {average && (
+            {hasAverage && average && (
               <Line
                 name={comparison}
                 dataKey="baseline"

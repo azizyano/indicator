@@ -50,10 +50,10 @@ export default function Page() {
       </p>
       <p>
         The event examples use fixed, editable assumptions. No historical
-        relationship between an asset price and an index change is assumed.
-        The paths illustrate sensitivity to those choices. Their spread does
-        not measure uncertainty or the probability of future events. Your edits
-        stay in the browser and have no effect on the dashboard or alerts.
+        relationship between an asset price and an index change is assumed. The
+        paths illustrate sensitivity to those choices. Their spread does not
+        measure uncertainty or the probability of future events. Your edits stay
+        in the browser and have no effect on the dashboard or alerts.
       </p>
       <h2>Surprise Index</h2>
       <p>
@@ -115,8 +115,10 @@ export default function Page() {
         Live ingestion records actual retrieval times. A missing update after 24
         hours or observations older than four days suppress the current global
         reading. Agency feed status uses a seven-day publication window. The
-        synthetic clock is fixed and never switches into live mode
-        automatically.
+        simulation adds one synthetic point every day at midnight UTC, including
+        weekends. Its prices and headlines are fictional. The separate Treasury
+        chart shows published yields by observation date and has no effect on
+        the simulated score.
       </p>
       <p>
         <Link href="/sources">Source registry</Link> ·{" "}

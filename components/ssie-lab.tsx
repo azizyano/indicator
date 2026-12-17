@@ -218,7 +218,7 @@ export function SpectralLab({
           </p>
           <p className="research-caveat">
             {simulated
-              ? "The synthetic scenario is fixed and is not a current market estimate."
+              ? "The simulation adds one synthetic observation each day at 00:00 UTC."
               : "Treasury yields describe one market segment and cannot support a global risk conclusion."}
           </p>
         </>

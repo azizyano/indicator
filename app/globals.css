@@ -1107,6 +1107,50 @@ details {
 .widget {
   overflow: hidden;
 }
+.treasury {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.95fr) minmax(0, 1.85fr);
+  gap: var(--gap);
+  align-items: center;
+  margin-bottom: var(--gap);
+  color: var(--soft);
+  font-size: 13px;
+}
+.treasury h2 {
+  margin: 4px 0 10px;
+  color: var(--text);
+}
+.treasury-label {
+  color: var(--green);
+  font-weight: 600;
+}
+.treasury strong {
+  display: block;
+  color: var(--text);
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+}
+.treasury-warning {
+  color: var(--orange);
+}
+.treasury a {
+  display: inline-block;
+  margin-top: 12px;
+}
+.treasury-chart {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.treasury-chart .plot {
+  height: 164px;
+  margin-bottom: 10px;
+}
+@media (max-width: 760px) {
+  .treasury {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .support-banner {
   display: flex;
   flex-wrap: wrap;

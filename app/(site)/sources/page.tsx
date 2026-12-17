@@ -14,12 +14,14 @@ export default async function Page() {
         </div>
       </div>
       <section className="panel list">
-        <h2>Provider status</h2>
+        <h2>Index provider status</h2>
         <p>
           Database {d.database} · {d.point.coverage}% complete global factor
           weight. Live ingestion covers agency announcements and government
           rates only. News dates indicate publication, yield dates indicate
-          trading days.
+          trading days. The dashboard also reads published U.S. 10-year
+          Treasury yields separately from the index. That chart checks for
+          updates hourly when in use, even while the index is simulated.
         </p>
         {registry.map((r) => {
           const s = d.sources.find((p) => p.id === r.id);

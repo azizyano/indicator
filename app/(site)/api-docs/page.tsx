@@ -16,7 +16,8 @@ export default function Page() {
       <p>
         Each v1 response contains meta and data. Read mode, freshness, coverage
         and observedAt before interpreting any score. Null indicates
-        unavailable. Simulation is fixed and has no current market meaning.
+        unavailable. In simulated mode a new point is added at midnight UTC
+        each day. These scores describe a fictional market.
         Freshness and coverage refer to the global panel. A curve-only anomaly
         is labeled separately.
       </p>

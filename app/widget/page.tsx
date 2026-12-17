@@ -3,6 +3,7 @@ import { Gauge } from "@/components/gauge";
 import { Logo } from "@/components/nav";
 import { read } from "@/lib/data/read";
 import { Plot } from "@/components/charts";
+import { RefreshClock } from "@/components/refresh-clock";
 import { origin } from "@/lib/security/env";
 const options = z.object({
   theme: z.enum(["light", "dark"]).catch("dark"),
@@ -47,6 +48,7 @@ export default async function Page({
       className={"widget panel " + c.theme}
       style={{ maxWidth: c.width }}
     >
+      <RefreshClock />
       <a href={origin()} target="_blank" rel="noreferrer">
         <Logo />
       </a>

@@ -1,31 +1,98 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type APIRequestContext } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-test("desktop interactions and share link", async ({ page }) => {
+import { presets, simulate } from "../lib/scoring/scenarios";
+
+async function dailyBaseline(request: APIRequestContext) {
+  const response = await request.get("/api/v1/indicators/latest");
+  expect(response.ok()).toBe(true);
+  const {
+    data,
+  }: {
+    data: { observedAt: string; score: number; drivers: { value: number }[] };
+  } = await response.json();
+  expect(data).toMatchObject({ mode: "simulated", status: "available" });
+  const date = data.observedAt.slice(0, 10);
+  expect(date).toBe(new Date().toISOString().slice(0, 10));
+  const start = data.drivers.map(({ value }) => value);
+  return { date, start, score: data.score };
+}
+
+test("desktop interactions and share link", async ({ page, request }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
-  await expect(page.getByText("Simulated data")).toBeVisible();
-  await expect(page.locator(".recharts-area-curve").first()).toBeVisible();
-  await page.getByRole("button", { name: "7D" }).click();
-  await expect(page.getByRole("button", { name: "7D" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
+  const { date } = await dailyBaseline(request);
+  await expect(page.getByText("Simulated data", { exact: true })).toBeVisible();
+  await expect(page.locator(".heading .time")).toContainText(
+    date.split("-").reverse().join("/"),
   );
+  await expect(
+    page.getByRole("heading", { name: "U.S. 10-year Treasury yield" }),
+  ).toBeVisible();
+  const history = page.locator(".history");
+  await expect(history.locator(".recharts-area-curve").first()).toBeVisible();
+  const lastTick = new Date(date).toLocaleDateString("en-US", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+  await expect(history.getByText(lastTick, { exact: true })).toBeVisible();
+  const week = history.getByRole("button", { name: "7D" });
+  await week.click();
+  await expect(week).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Share" }).click();
   await expect(page.locator("dialog input")).toHaveValue(
-    /daily\?date=.*mode=simulated/,
+    new URL(`/daily?date=${date}&mode=simulated`, page.url()).href,
   );
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Toggle theme" }).click();
   await expect(page.locator("html")).toHaveClass(/light/);
   expect(errors).toEqual([]);
 });
+test("the widget follows today's point while dated links preserve the original score", async ({
+  page,
+  request,
+}) => {
+  const { date } = await dailyBaseline(request);
+  await page.goto("/widget?layout=compact");
+  await expect(page.locator(".widget .accent").first()).toContainText(date);
+  await page.goto("/daily?date=2026-11-30&mode=simulated");
+  await expect(page.getByRole("heading", { name: /2026-11-30/ })).toBeVisible();
+  const history = await request.get(
+    "/api/v1/indicators/history?from=2026-11-30&to=2026-11-30",
+  );
+  expect((await history.json()).data).toMatchObject([
+    { observedAt: "2026-11-30T21:00:00.000Z", score: 65.52, mode: "simulated" },
+  ]);
+});
+test("an open chart refreshes across UTC midnight and keeps its range", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-12-16T23:58:00Z") });
+  await page.goto("/");
+  const history = page.locator(".history");
+  const week = history.getByRole("button", { name: "7D" });
+  await week.click();
+  await expect(week).toHaveAttribute("aria-pressed", "true");
+  const refreshed = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/" &&
+      response.request().headers().rsc === "1" &&
+      response.ok(),
+  );
+  await page.clock.fastForward(125_000);
+  await refreshed;
+  await expect(week).toHaveAttribute("aria-pressed", "true");
+  await expect(history.locator(".recharts-area-curve").first()).toBeVisible();
+});
 test("mobile overview, navigation, research and historical laboratory", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.locator(".recharts-area-curve").first()).toBeVisible();
+  await expect(
+    page.locator(".history .recharts-area-curve").first(),
+  ).toBeVisible();
   const fits = () =>
     page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth + 1,
@@ -127,6 +194,7 @@ test("SSIE controls demonstrate temperature, smoothing and spectral concentratio
 });
 test("Scenario Lab compares horizons and exports the selected assumptions", async ({
   page,
+  request,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -145,50 +213,76 @@ test("Scenario Lab compares horizons and exports the selected assumptions", asyn
     page.getByRole("heading", { name: "Scenario Lab" }),
   ).toBeVisible();
   await expect(page.getByText("Simulated data")).toBeVisible();
+  const { start, score: baseline, date } = await dailyBaseline(request);
+  const bearish = simulate(
+    start,
+    presets.bearish.deltas,
+    7,
+    7,
+  ).endScore.toFixed(2);
+  const firstDay = simulate(
+    start,
+    presets.bearish.deltas,
+    1,
+    7,
+  ).endScore.toFixed(2);
   const score = page.locator(".scenario-score strong");
   const curves = page.locator(".scenario-plot .recharts-line-curve");
   await expect(curves).toHaveCount(5);
-  await expect(score).toHaveText("76.27");
+  await expect(score).toHaveText(bearish);
   for (const label of ["24H", "30D", "90D", "7D"]) {
     const horizon = page.getByRole("button", { name: label, exact: true });
     await horizon.click();
     await expect(horizon).toHaveAttribute("aria-pressed", "true");
-    await expect(score).toHaveText(label === "24H" ? "67.06" : "76.27");
+    await expect(score).toHaveText(label === "24H" ? firstDay : bearish);
   }
   await page.getByRole("button", { name: /Recovery/ }).click();
-  await expect(score).toHaveText("48.02");
+  await expect(score).toHaveText(
+    simulate(start, presets.recovery.deltas, 7, 7).endScore.toFixed(2),
+  );
   await page.getByRole("button", { name: /Extreme stress/ }).click();
+  await expect(score).toHaveText(
+    simulate(start, presets.extreme.deltas, 7, 7).endScore.toFixed(2),
+  );
+  const capped = presets.extreme.deltas.filter(
+    (delta, i) => start[i] + delta > 100,
+  );
   await expect(
     page.locator(".scenario-factor").filter({ hasText: "(capped)" }),
-  ).toHaveCount(2);
+  ).toHaveCount(capped.length);
   await page.getByRole("button", { name: /Base case/ }).click();
-  await expect(score).toHaveText("65.52");
+  await expect(score).toHaveText(baseline.toFixed(2));
   await page.getByLabel("Compare paths").uncheck();
   await expect(curves).toHaveCount(2);
   await page.getByLabel("Market stress change").press("ArrowRight");
-  await expect(score).toHaveText("65.77");
+  const marketShift = (points: number) =>
+    simulate(start, [points, 0, 0, 0, 0, 0], 7, 7);
+  await expect(score).toHaveText(marketShift(1).endScore.toFixed(2));
   const input = page.getByLabel("Scenario question or factor changes");
   await input.fill("Market stress +20");
   await input.press("Enter");
-  await expect(score).toHaveText("70.52");
+  const custom = marketShift(20);
+  await expect(score).toHaveText(custom.endScore.toFixed(2));
   await expect(page.locator(".scenario-impact")).toContainText(
-    "+5.00 index points",
+    custom.impacts[0] === 0
+      ? "All factors stay at their starting levels"
+      : `+${custom.impacts[0].toFixed(2)} index points`,
   );
   await input.fill("Bitcoin rises 1000%");
   await input.press("Enter");
   await expect(page.getByText(/Your simulation is unchanged/)).toBeVisible();
-  await expect(score).toHaveText("70.52");
+  await expect(score).toHaveText(custom.endScore.toFixed(2));
   const pending = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export CSV" }).click();
   const csv = await pending;
-  expect(csv.suggestedFilename()).toMatch(/^swanclock-scenarios-.*\.csv$/);
+  expect(csv.suggestedFilename()).toBe(`swanclock-scenarios-${date}.csv`);
   const lines = (await readFile(await csv.path(), "utf8"))
     .trim()
     .split(/\r?\n/);
   expect(lines).toHaveLength(41);
-  expect(lines.at(-1)).toContain(",Custom,7,168,70.52,");
+  expect(lines.at(-1)).toContain(`,Custom,7,168,${custom.endScore},`);
   await page.getByRole("button", { name: "Reset" }).click();
-  await expect(score).toHaveText("76.27");
+  await expect(score).toHaveText(bearish);
   await expect(curves).toHaveCount(5);
   await expect(input).toHaveValue("");
   expect(errors).toEqual([]);
@@ -196,17 +290,26 @@ test("Scenario Lab compares horizons and exports the selected assumptions", asyn
 
 test("mobile Scenario Lab handles event examples and partial shifts", async ({
   page,
+  request,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("link", { name: "Simulate the future" }).click();
   await page.getByRole("button", { name: "Bitcoin drops 20%" }).click();
-  await expect(page.locator(".scenario-score strong")).toHaveText("73.27");
+  const { start } = await dailyBaseline(request);
+  const bitcoin = [15, 10, 5, 0, 0, 10];
+  const score = page.locator(".scenario-score strong");
+  await expect(score).toHaveText(
+    simulate(start, bitcoin, 7, 7).endScore.toFixed(2),
+  );
   await expect(page.locator(".scenario-description")).toContainText(
     "illustrative assumptions",
   );
   await page.getByLabel("Time to full effect").selectOption("30");
   await expect(page.locator(".scenario-factors")).toContainText("23.3%");
+  await expect(score).toHaveText(
+    simulate(start, bitcoin, 7, 30).endScore.toFixed(2),
+  );
   await page.getByRole("button", { name: "Oil reaches $150" }).click();
   await expect(page.getByLabel("Market stress change")).toHaveValue("15");
   await page.getByRole("button", { name: "Fed raises rates" }).click();

@@ -1,4 +1,5 @@
 import { Markets } from "@/components/lab";
+import { RefreshClock } from "@/components/refresh-clock";
 import { Mode } from "@/components/common";
 import {
   Factors,
@@ -13,6 +14,7 @@ export default async function Page() {
   const d = await read();
   return (
     <>
+      <RefreshClock />
       <div className="heading">
         <div>
           <h1>Research</h1>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ScenarioLab } from "@/components/scenario-lab";
+import { RefreshClock } from "@/components/refresh-clock";
 import { read } from "@/lib/data/read";
 import { scenarioStart } from "@/lib/scoring/scenarios";
 import "./scenarios.css";
@@ -17,6 +18,7 @@ export default async function Page() {
   const start = scenarioStart(data.point, data.freshness);
   return (
     <div className="scenario-page">
+      <RefreshClock />
       <Link className="scenario-back" href="/">
         <ArrowLeft size={15} /> Risk overview
       </Link>

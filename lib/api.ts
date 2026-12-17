@@ -109,6 +109,8 @@ export async function api(request: Request, path: string, load = read) {
   };
   const rows = table[path],
     paged = Array.isArray(rows);
+  // Don't let a cached response from yesterday outlive the UTC rollover.
+  const beforeRollover = Date.now() % 86_400_000 >= 86_400_000 - 360_000;
   return Response.json(
     {
       meta: {
@@ -120,6 +122,10 @@ export async function api(request: Request, path: string, load = read) {
       },
       data: paged ? rows.slice(offset, offset + limit) : rows,
     },
-    { headers },
+    {
+      headers: beforeRollover
+        ? { ...headers, "Cache-Control": "no-store" }
+        : headers,
+    },
   );
 }

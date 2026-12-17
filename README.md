@@ -2,7 +2,7 @@
 
 Detect emerging risks. Understand market anomalies. Stay informed.
 
-Experimental risk research with a public Next.js interface, PostgreSQL ingestion worker and independent Python laboratory. There is no validated global forecast. The default mode is a fixed synthetic scenario. The historical lab is a separate, later-vintage Treasury study.
+Experimental risk research with a public Next.js interface, PostgreSQL ingestion worker and independent Python laboratory. There is no validated global forecast. The default SwanClock Index adds a simulated point at midnight UTC every day, including weekends. A separate chart shows actual [U.S. Treasury](https://home.treasury.gov/treasury-daily-interest-rate-xml-feed) 10-year par yields through the latest published observation. The historical lab is a separate, later-vintage Treasury study.
 
 ## Local setup
 
@@ -27,7 +27,7 @@ npm run build
 npm run e2e
 ```
 
-The browser suite uses installed Chrome locally. CI installs Playwright Chromium. Run npm run fixtures and npm run spec to regenerate the fixed simulation and OpenAPI schema. Research downloads are separate from production. Run python research/download.py and python research/study.py to recreate the rates study. Compare SHA-256 digests to research/manifest.json before treating outputs as the same vintage.
+The browser suite uses installed Chrome locally. CI installs Playwright Chromium. Run npm run fixtures and npm run spec to regenerate the reference simulation and OpenAPI schema. No cron job or daily redeploy is needed for the demo. Research downloads are separate from production. Run python research/download.py and python research/study.py to recreate the rates study. Compare SHA-256 digests to research/manifest.json before treating outputs as the same vintage.
 
 [Architecture](docs/ARCHITECTURE.md) · [Sources](docs/DATA_SOURCES.md) · [Model](docs/METHODOLOGY.md) · [Protocol](research/PROTOCOL.md) · [Integrations](integrations/README.md) · [Build report](BUILD_REPORT.md)
 
