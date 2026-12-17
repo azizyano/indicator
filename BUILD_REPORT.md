@@ -1,16 +1,20 @@
 # SwanClock AI build report
 
-Engineering snapshot · 2026-12-16 UTC · Scenario Lab source commit [a445e11](https://github.com/azizyano/indicator/commit/a445e11360395f06ad7361092daf506fc41cdfdf) includes the donation update. The production deployment was built from this checkout.
+Engineering snapshot · 2026-12-17 UTC · Daily chart source commit [e2aa73d](https://github.com/azizyano/indicator/commit/e2aa73d191e29e599efb85662211c5ef868d86f1) includes Scenario Lab and the donation update.
 
 ## Release status
 
 [Public website](https://swanclock-ai.vercel.app) · [Scenario Lab](https://swanclock-ai.vercel.app/scenarios) · [Indicator API](https://swanclock-ai.vercel.app/api/v1/indicators/latest) · [Historical lab](https://swanclock-ai.vercel.app/lab) · [Widget builder](https://swanclock-ai.vercel.app/builder) · [Health](https://swanclock-ai.vercel.app/api/health)
 
-The Scenario Lab release uses Vercel deployment `dpl_DukUUc6iJTTqiXwS6HReH9bqTmFP`. The dashboard, lab and health endpoint passed checks on the staged deployment. Temporary CLI access was revoked, zero entries remained, and Vercel promoted this deployment to the public domain.
+The [daily chart release](https://swanclock-ai.vercel.app) uses Vercel deployment `dpl_2NTTHMmR4QJfL8BmwV4GX98dcDfu`. Its staged dashboard showed 17/12/2026 for the simulation and 16/12/2026 for the 4.90% Treasury yield. The staged API returned the same simulation day. The latest yield matched the [Treasury data](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2026). Temporary CLI access was revoked and zero entries remained.
 
-The **Simulate the future** button above the Risk history chart opens the lab. Four example paths and a custom path use the same deterministic six-factor index over 24 hours or 7, 30 or 90 calendar days. The lab includes an adjustable transition time, explicit factor changes, four event templates, a comparison with earlier simulated windows, and CSV export. The event templates use fixed assumptions. There are no calibrated forecasts, price predictions, model calls or changes to published scores. See [scenario methodology](docs/METHODOLOGY.md#scenario-lab).
+The index adds a synthetic session at midnight UTC even on weekends. Open dashboards refresh hourly and when returning after an hour boundary. The separate 10-year Treasury chart only plots published observations. No daily deployment, database provisioning or scheduled task is required for either chart.
 
 ## Previous releases
+
+The Scenario Lab release used Vercel deployment `dpl_DukUUc6iJTTqiXwS6HReH9bqTmFP`. The dashboard, lab and health endpoint passed checks on the staged deployment. Temporary CLI access was revoked, zero entries remained, and Vercel promoted this deployment to the public domain.
+
+The **Simulate the future** button above the Risk history chart opens the lab. Four example paths and a custom path use the same deterministic six-factor index over 24 hours or 7, 30 or 90 calendar days. The lab includes an adjustable transition time, explicit factor changes, four event templates, a comparison with earlier simulated windows, and CSV export. The event templates use fixed assumptions. There are no calibrated forecasts, price predictions, model calls or changes to published scores. See [scenario methodology](docs/METHODOLOGY.md#scenario-lab).
 
 Vercel deployment `dpl_2u9gDBicN6TCBdaikohy8RmArHDb` was staged without the public domain. The staged dashboard and donation page were checked for the invitation, simulated data label, donation link and all three wallet addresses. The temporary CLI access was revoked and zero automation entries remained. The same deployment was then promoted.
 
@@ -18,7 +22,7 @@ The initial baseline deployment used `--prod --skip-domain` for a protected stag
 
 The initial release verified all eight v1 routes, JavaScript and Python clients, and a French compact light widget embedded from a separate local HTTP origin. Chrome blocked a test on an opaque about:blank parent. Use HTTP or HTTPS for the parent site. See [recorded public responses](docs/DEPLOYMENT_CHECK.json).
 
-This release is an experimental research application. The deployed configuration uses the fixed, clearly identified synthetic scenario. The historical lab separately displays an attributed US Treasury replay. The project is not ready for public live global scoring. No funds spent, paid services added, external messages sent or exchange permissions requested.
+This release is an experimental research application. The simulated index adds one deterministic point per UTC day. The dashboard shows published 10-year yields separately from the synthetic scenario. The historical lab retains its archived Treasury replay. Live global scoring still requires a complete licensed panel.
 
 ## Implemented
 
@@ -32,16 +36,16 @@ This release is an experimental research application. The deployed configuration
 | Command or check                | Outcome                                                                                                    |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | npm install                     | 452 packages installed. Lockfile and direct versions pinned. npm warned about the ESLint 9 lifecycle.      |
-| npm run fixtures                | 288 sessions. Last synthetic 65.52. Fully reproduced from the fixed seed.                                  |
+| npm run fixtures                | Reference fixture with 288 sessions through November 30, 2026. Its final synthetic score is 65.52. The daily extension preserves each reference point. |
 | npm run spec                    | Generated public/openapi.json.                                                                             |
 | npm run lint                    | Passed after correcting internal links.                                                                    |
 | npm run typecheck               | Passed. Next production compilation also checked strict types.                                             |
-| npm test                       | 35 passed across five suites, including scenario aggregation, clamping, time alignment, replay windows and local question parsing. |
+| npm test                       | 47 passed across seven suites including UTC rollover, repeatability, partial Treasury feeds, scenario aggregation and local question parsing. |
 | python -m pytest research -q    | 4 passed with Python 3.12.                                                                                 |
 | python research/study.py        | Completed on 20 annual files. Saved results, hashes and chart data.                                        |
 | python research/walk_forward.py | All 288 weighted scores match within 0.00501. All 29 observations missing news were withheld.              |
-| npm run build                   | Passed. Next 16.5.2, webpack, 16 static pages generated plus dynamic routes.                               |
-| npm run e2e                     | All 8 passed locally and on the public Vercel domain. Chrome covered desktop and mobile layouts, all horizons, partial transitions, event and factor inputs, export, reset, wallet copying, the widget, SSIE and public routes. |
+| npm run build                   | Passed. Next 16.5.2, webpack, 15 static pages generated plus dynamic routes.                               |
+| npm run e2e                     | All 10 passed locally and on the public Vercel domain. Chrome covered daily updates, midnight refresh, dated links, desktop and mobile layouts, Scenario Lab, export, reset, wallet copying, the widget, SSIE and public routes. |
 | Live-mode disconnected server   | Health 503, unavailable score, zero coverage, browser live label and no scenario fallback.                 |
 
 The database tests executed the migration twice on embedded PostgreSQL (PGlite), exercised worker replay, partial and total provider failures, stale output and Telegram opt-in with a mock sender. Real downloaded XML yielded 18 recent event clusters and a Treasury curve diagnostic while leaving global scoring unavailable. Unit controls cover singular and abnormal correlation, missing values, duplicate news, AI disagreement, invalid references, request limits and authentication. No testing of a managed database, actual Telegram delivery, hosted LLM inference, TradingView compilation, Docker runtime or GitHub-hosted CI is claimed.
@@ -50,7 +54,7 @@ The database tests executed the migration twice on embedded PostgreSQL (PGlite),
 
 US Treasury par yields, Federal Reserve Board releases and NIST news are the only public-mode adapters. The [registry](lib/data/registry.json) records restrictions and blocked sources. Private social readers are disconnected. No authorization is assumed for redistribution of company announcements, international news, stock indices, FX, commodities, crypto, VIX or proprietary credit series. Specialized clocks remain unavailable.
 
-Read the [protocol](research/PROTOCOL.md), [results](research/results.json), [sensitivity](research/sensitivity.json) and [methodology](docs/METHODOLOGY.md). Across 1,734 later-vintage windows after 2019, rate surprise precision was 13.40% and recall 11.98%, compared with 24.19% and 23.96% for realized volatility. A median four-session lead conditional on hits does not demonstrate predictive power. No valid global crisis backtest, causal interpretation, news uplift or AI uplift is available. Historical publication vintages, broad-market licenses and independent model review are still required. The synthetic panel uses weekdays, not an exchange holiday calendar.
+Read the [protocol](research/PROTOCOL.md), [results](research/results.json), [sensitivity](research/sensitivity.json) and [methodology](docs/METHODOLOGY.md). Across 1,734 later-vintage windows after 2019, rate surprise precision was 13.40% and recall 11.98%, compared with 24.19% and 23.96% for realized volatility. A median four-session lead conditional on hits does not demonstrate predictive power. No valid global crisis backtest, causal interpretation, news uplift or AI uplift is available. Historical publication vintages, broad-market licenses and independent model review are still required. The synthetic panel uses weekdays through November 30, 2026 and calendar days thereafter. It does not model exchange holidays.
 
 ## Configuration and operating risk
 
