@@ -155,7 +155,7 @@ export async function refreshArchive(
       const result = await load();
       if (
         before?.observedAt &&
-        result.observedAt.slice(0, 10) < before.observedAt.slice(0, 10)
+        Date.parse(result.observedAt) < Date.parse(before.observedAt)
       )
         throw Error("Source regressed");
       statusLog({

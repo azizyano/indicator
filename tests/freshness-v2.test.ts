@@ -124,3 +124,27 @@ test("TARGET, US market and Treasury calendars distinguish closures", () => {
     freshness("ofr", feed("2026-12-22", now), Date.parse(now)).status,
   ).toBe("market_closed");
 });
+
+test("an RSS response with an earlier same-day release cannot replace the last good snapshot", async () => {
+  const rss = (hour: number) =>
+    `<rss><channel><item><title>Release</title><link>https://www.federalreserve.gov/release${hour}</link><pubDate>2026-12-23T${hour}:00:00Z</pubDate></item></channel></rss>`;
+  const download = (hour: number) => async (url: string) => {
+    if (url.includes("federalreserve.gov")) return rss(hour);
+    throw Error("Timed out");
+  };
+  const previous = await refreshArchive(
+    null,
+    "2026-12-23T20:00:00.000Z",
+    download(18),
+  );
+  const next = await refreshArchive(
+    previous,
+    "2026-12-23T21:00:00.000Z",
+    download(17),
+  );
+  expect(next.feeds.fed).toMatchObject({
+    observedAt: "2026-12-23T18:00:00.000Z",
+    errorMessage: "Source regressed",
+  });
+  expect(next.feeds.fed.data).toEqual(previous.feeds.fed.data);
+});
