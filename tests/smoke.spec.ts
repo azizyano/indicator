@@ -441,7 +441,7 @@ test("mobile Scenario Lab handles event examples and partial shifts", async ({
     "10",
   );
   await page.getByRole("button", { name: "Toggle theme" }).click();
-  for (const width of [320, 390, 768, 1024, 1280]) {
+  for (const width of [320, 390, 768, 1024, 1100, 1101, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await expect
       .poll(() =>
