@@ -6,7 +6,7 @@ Before v2, a production request on December 23, 2026 returned OFR December 18, E
 
 The reported December 17 display could not be recovered from historical request logs. The previous implementation refreshed OFR on demand through a six-hour Next.js cache. A request after expiry could receive the previous value while the cache refreshed. Open tabs made an hourly server refresh, and that refresh did not invalidate the server cache. The API also advertised shared caching. A fetch error returned a cacheable null. There was no persistent observation archive, last-good record or state that distinguished a scheduled publication lag from an unsuccessful fetch.
 
-The December 23 comparison rules out a hardcoded December 17 cap in the published chart. The simulation is generated separately and was on December 23. The year-long historical research datasets supply independent research pages.
+The December 23 comparison rules out a hardcoded December 17 cap in the published chart. A local production browser check reproduced the same symptom after OFR published December 21 that day. It rendered December 18 from the earlier data cache while the subsequent API request returned December 21. The simulation is generated separately and was on December 23. The year-long historical research datasets supply independent research pages.
 
 ## Scheduled publication
 

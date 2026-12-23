@@ -30,7 +30,7 @@ const loadYear = unstable_cache(
     }
   },
   ["daily-treasury-10y-v1"],
-  { revalidate: hour },
+  { revalidate: hour, tags: ["markets-direct"] },
 );
 
 export async function getDailyRates(): Promise<DailyRates> {

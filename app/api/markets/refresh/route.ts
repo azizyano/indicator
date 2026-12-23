@@ -13,6 +13,7 @@ export async function POST(request: Request) {
   if (Date.now() - lastCheck > 60_000) {
     lastCheck = Date.now();
     revalidateTag("observations-archive", { expire: 0 });
+    revalidateTag("markets-direct", { expire: 0 });
   }
   const archive = await getArchive();
   return Response.json(

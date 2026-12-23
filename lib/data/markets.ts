@@ -46,8 +46,8 @@ function provider<T>(
         return null;
       }
     },
-    ["markets-v1", id, source],
-    { revalidate: hours * 3600 },
+    ["markets-direct-v2", id, source],
+    { revalidate: Math.min(900, hours * 3600), tags: ["markets-direct"] },
   );
   return async () => {
     const result = await load().catch(() => null);

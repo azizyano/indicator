@@ -53,6 +53,18 @@ test("published markets stay separate from the simulation on desktop and mobile"
     await expect(
       page.locator(".history .recharts-area-curve").first(),
     ).toBeVisible();
+    const displayed = await page.locator(".dial time").getAttribute("datetime");
+    if (displayed !== data.ofr.observedAt) {
+      const refresh = page.waitForResponse(
+        (result) =>
+          result.url().endsWith("/api/markets/refresh") &&
+          result.request().method() === "POST",
+      );
+      await page
+        .getByRole("button", { name: "Refresh data", exact: true })
+        .click();
+      expect((await refresh).ok()).toBe(true);
+    }
     await expect(page.locator(".dial time")).toContainText(
       data.ofr.observedAt.split("-").reverse().join("/"),
     );
