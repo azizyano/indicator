@@ -18,6 +18,7 @@ import { mean, round } from "@/lib/indicators/math";
 import type { Point } from "@/lib/scoring/model";
 import { InfoTip } from "./common";
 export type Row = { date: string; value: number; baseline?: number };
+type PlotRow = Omit<Row, "value"> & { value: number | null };
 export function dateLabel(time: string, year = false) {
   return new Date(time).toLocaleDateString("en-US", {
     month: "short",
@@ -34,7 +35,7 @@ export function Plot({
   percent = false,
   stress = false,
 }: {
-  rows: Row[];
+  rows: PlotRow[];
   main?: string;
   comparison?: string;
   mini?: boolean;
@@ -152,7 +153,7 @@ export function Plot({
               fill={"url(#" + id + ")"}
               isAnimationActive={false}
               dot={(p: { cx?: number; cy?: number; index?: number }) =>
-                p.index === rows.length - 1 ? (
+                p.index === rows.length - 1 && rows[p.index].value !== null ? (
                   <g key={p.index}>
                     <circle
                       cx={p.cx}

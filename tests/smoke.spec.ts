@@ -56,7 +56,18 @@ test("published markets stay separate from the simulation on desktop and mobile"
     await expect(page.locator(".dial time")).toContainText(
       data.ofr.observedAt.split("-").reverse().join("/"),
     );
-    await page.getByRole("button", { name: "1Y", exact: true }).click();
+    const latestTick = new Date(data.ofr.observedAt).toLocaleDateString(
+      "en-US",
+      { month: "short", day: "numeric", timeZone: "UTC" },
+    );
+    for (const label of ["7D", "1M", "3M", "1Y"]) {
+      const button = page.getByRole("button", { name: label, exact: true });
+      await button.click();
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await expect(
+        page.locator(".history").getByText(latestTick, { exact: true }),
+      ).toBeVisible();
+    }
   }
   if (data.ecb.data)
     await expect(page.locator(".fx-block")).toContainText(
@@ -75,6 +86,55 @@ test("published markets stay separate from the simulation on desktop and mobile"
   await page.getByRole("link", { name: "Simulation", exact: true }).click();
   await expect(page.getByText("Simulated data", { exact: true })).toBeVisible();
   await expect(page.locator(".fx-block")).toHaveCount(0);
+});
+
+test("Cyber Risk exposes source confidence, date selection and responsive chart controls", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/cyber-risk");
+  await expect(
+    page.getByRole("heading", { name: "Cyber Risk", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: "Infrastructure availability",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Cyber source health", exact: true }),
+  ).toBeVisible();
+  const raw = page.getByRole("button", { name: "Raw", exact: true });
+  await raw.click();
+  await expect(raw).toHaveAttribute("aria-pressed", "true");
+  await page
+    .getByRole("button", { name: "7-session average", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "7-session average", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  const api = await request.get("/api/cyber-risk/components");
+  expect(api.status()).toBe(200);
+  const response = await api.json();
+  expect(response.mode).toBe("experimental");
+  expect(response.data).toHaveLength(5);
+  const sourceResponse = await request.get("/api/sources/status");
+  expect((await sourceResponse.json()).sources).toHaveLength(10);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    )
+    .toBe(true);
+  await page.getByLabel("Observation date").fill("2026-12-17");
+  await page.getByRole("button", { name: "View", exact: true }).click();
+  await expect(page).toHaveURL(/date=2026-12-17/);
+  await expect(
+    page.getByText(/No Cyber Stress observation is available for this date/),
+  ).toBeVisible();
 });
 
 test("desktop interactions and share link", async ({ page, request }) => {

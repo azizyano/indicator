@@ -38,6 +38,7 @@ export function Logo() {
 }
 const links = [
   ["Overview", "/"],
+  ["Cyber Risk", "/cyber-risk"],
   ["Research", "/research"],
   ["Historical Lab", "/lab"],
   ["Spectral Lab", "/ssie"],

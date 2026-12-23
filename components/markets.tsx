@@ -6,6 +6,7 @@ import { Gauge } from "./gauge";
 import { History, Spark } from "./charts";
 import { InfoTip } from "./common";
 import { TreasuryPanel } from "./treasury-panel";
+import { SourceFreshness } from "./source-freshness";
 
 const ofr = "https://www.financialresearch.gov/financial-stress-index/";
 const readStress = cache(getStress);
@@ -32,7 +33,7 @@ function State({ status }: { status: "ok" | "stale" | "unavailable" }) {
 }
 
 async function Stress() {
-  const { data, status, observedAt } = await readStress();
+  const { data, status, observedAt, health } = await readStress();
   const latest = data?.rows.at(-1);
   const prior = data?.rows.at(-2);
   const level = !latest
@@ -89,9 +90,9 @@ async function Stress() {
         <a className="accent" href={ofr}>
           Office of Financial Research ↗
         </a>{" "}
-        · Two-business-day delay · The dial ranks recent stress. The chart shows
-        the original index. Scenario Lab uses a separate SwanClock baseline.
+        · The dial ranks recent stress. The chart shows the original index.
       </p>
+      <SourceFreshness health={health} />
     </>
   );
 }
@@ -154,8 +155,9 @@ async function Contributions() {
       {data && (
         <>
           <p>
-            Index points on {date(observedAt)}. Each breakdown describes the
-            same total.
+            Index points on{" "}
+            {observedAt ? date(observedAt) : "the latest observation"}. Each
+            breakdown describes the same total.
           </p>
           {[data.categories, data.regions].map((group, i) => (
             <div key={i}>
@@ -197,7 +199,7 @@ async function Releases() {
         <a href={fed}>All ↗</a>
       </div>
       <State status={status} />
-      {data?.map(({ url, title, published }) => (
+      {data?.slice(0, 5).map(({ url, title, published }) => (
         <a
           className="market-news"
           key={url}

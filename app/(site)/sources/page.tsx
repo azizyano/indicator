@@ -3,10 +3,20 @@ import { read } from "@/lib/data/read";
 import registry from "@/lib/data/registry.json";
 import { getMarkets } from "@/lib/data/markets";
 import { RefreshClock } from "@/components/refresh-clock";
+import { SourceFreshness, utcLabel } from "@/components/source-freshness";
+import { getArchive, checkArchive } from "@/lib/data/archive";
+import { readCyber } from "@/lib/data/cyber-read";
+import Link from "next/link";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Source status" };
 export default async function Page() {
-  const [d, markets] = await Promise.all([read(), getMarkets()]);
+  const [d, markets, archive, cyber] = await Promise.all([
+    read(),
+    getMarkets(),
+    getArchive(),
+    readCyber(),
+  ]);
+  const publication = checkArchive(archive);
   return (
     <>
       <div className="heading">
@@ -14,13 +24,15 @@ export default async function Page() {
           <h1>Data sources</h1>
         </div>
       </div>
-      <RefreshClock hourly />
+      <RefreshClock published />
       <section className="panel list market-pending">
         <h2>Published market data</h2>
         <p>
-          Observation dates reflect market sessions or release times. Check
-          times record when SwanClock retrieved the data. Click a source for
-          details.
+          Archive published {utcLabel(publication.publishedAt)} ·{" "}
+          {publication.status}.{" "}
+          <Link className="accent" href="/api/sources/status" prefetch={false}>
+            Source status JSON ↗
+          </Link>
         </p>
         {Object.entries(markets).map(([id, feed]) => {
           const info = registry.find((r) => r.id === id)!;
@@ -38,10 +50,7 @@ export default async function Page() {
               <p>
                 {info.scope} · {info.frequency}
               </p>
-              <p>
-                Last successful check {feed.checkedAt ?? "unavailable"} ·{" "}
-                {info.freeLimits}
-              </p>
+              <SourceFreshness health={feed.health} />
               <p>{info.redistribution}.</p>
               <a className="accent" href={info.docs}>
                 Official documentation ↗
@@ -52,6 +61,20 @@ export default async function Page() {
             </details>
           );
         })}
+      </section>
+      <section className="panel list market-pending">
+        <h2>Cyber Risk sources</h2>
+        {cyber.sources.map((source) => (
+          <details key={source.id}>
+            <summary>
+              {source.name} · {source.status}
+            </summary>
+            <SourceFreshness health={source} />
+            <a className="accent" href={source.link}>
+              Official source ↗
+            </a>
+          </details>
+        ))}
       </section>
       <section className="panel list">
         <div className="row">

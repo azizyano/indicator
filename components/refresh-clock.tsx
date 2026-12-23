@@ -5,10 +5,16 @@ import { useRouter } from "next/navigation";
 
 // Refresh the server data without resetting chart ranges or scenario controls.
 // Timers can pause in sleeping tabs, so also check when the tab becomes visible.
-export function RefreshClock({ hourly = false }: { hourly?: boolean }) {
+export function RefreshClock({
+  hourly = false,
+  published = false,
+}: {
+  hourly?: boolean;
+  published?: boolean;
+}) {
   const router = useRouter();
   useEffect(() => {
-    const interval = hourly ? 3_600_000 : 86_400_000;
+    const interval = published ? 300_000 : hourly ? 3_600_000 : 86_400_000;
     let period = Math.floor(Date.now() / interval);
     let timer: number;
     function schedule() {
@@ -30,6 +36,6 @@ export function RefreshClock({ hourly = false }: { hourly?: boolean }) {
       document.removeEventListener("visibilitychange", schedule);
       window.removeEventListener("pageshow", schedule);
     };
-  }, [hourly, router]);
+  }, [hourly, published, router]);
   return null;
 }

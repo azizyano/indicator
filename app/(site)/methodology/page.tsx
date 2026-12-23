@@ -34,6 +34,30 @@ export default function Page() {
         retain their own dates. No published data is substituted into the
         simulation. <Link href="/sources">See source status</Link>.
       </p>
+      <h2 id="cyber">Cyber Stress Index</h2>
+      <p>
+        The experimental raw CSI gives 15% to cybersecurity market divergence,
+        30% to verified infrastructure incidents, 20% to government emergency
+        activity, 10% to post-quantum transition activity and 25% to concurrent
+        disruptions. These weights are research assumptions. A component needs
+        30 earlier daily observations. A score requires at least 60% of total
+        model weight and a usable operational component.
+      </p>
+      <p>
+        Available weights are rescaled to total 100%. The model compares each
+        signal with preceding daily observations through a percentile, using a
+        median absolute deviation adjustment for market data. Confirmed
+        incidents decay exponentially. The smoothing coefficient is 0.20 in
+        ordinary conditions and 0.65 after a verified shock. An eight-point
+        convergence adjustment requires independently confirmed operational
+        evidence.
+      </p>
+      <p>
+        A separate confidence score reflects source coverage, reliability,
+        sample size and independent corroboration. High and Critical require
+        verified operational evidence. The historical chart begins with the
+        scheduled archive.
+      </p>
       <h2>SwanClock Index</h2>
       <p>{version} · Experimental shadow model</p>
       <p>

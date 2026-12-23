@@ -857,6 +857,153 @@
           }
         }
       }
+    },
+    "/api/cyber-risk": {
+      "get": {
+        "summary": "/api/cyber-risk",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current snapshot or requested records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cyber-risk/history": {
+      "get": {
+        "summary": "/api/cyber-risk/history",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current snapshot or requested records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cyber-risk/components": {
+      "get": {
+        "summary": "/api/cyber-risk/components",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current snapshot or requested records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cyber-risk/incidents": {
+      "get": {
+        "summary": "/api/cyber-risk/incidents",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current snapshot or requested records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sources/status": {
+      "get": {
+        "summary": "/api/sources/status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current snapshot or requested records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/freshness": {
+      "get": {
+        "summary": "/api/health/freshness",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current snapshot or requested records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Publication overdue or degraded"
+          }
+        }
+      }
     }
   }
 }

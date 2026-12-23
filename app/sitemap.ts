@@ -2,6 +2,7 @@ import { origin } from "@/lib/security/env";
 export default function sitemap() {
   return [
     "",
+    "cyber-risk",
     "research",
     "lab",
     "scenarios",

@@ -11,6 +11,8 @@ import { Suspense } from "react";
 import { RefreshClock } from "@/components/refresh-clock";
 import { TreasuryPanel } from "@/components/treasury-panel";
 import { Markets } from "@/components/markets";
+import { MarketRefresh } from "@/components/market-refresh";
+import { CyberCard } from "@/components/cyber";
 import { env } from "@/lib/security/env";
 import { Button } from "@/components/ui/button";
 import { read } from "@/lib/data/read";
@@ -53,7 +55,7 @@ export default async function Home({
   const markets = (await searchParams).view !== "simulation";
   return (
     <>
-      <RefreshClock hourly />
+      <RefreshClock hourly published={markets} />
       {markets ? (
         <>
           <div className="heading">
@@ -64,11 +66,15 @@ export default async function Home({
                 Published data
               </span>
             </div>
-            <div>
+            <div className="index-controls">
               <ViewSwitch markets />
+              <MarketRefresh />
             </div>
           </div>
           <Markets />
+          <Suspense fallback={null}>
+            <CyberCard />
+          </Suspense>
         </>
       ) : (
         <IndexOverview />

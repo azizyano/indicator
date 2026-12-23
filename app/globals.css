@@ -1137,6 +1137,90 @@ details {
 .market-caption {
   margin-top: -5px;
 }
+.source-freshness {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 10px 0 var(--gap);
+  line-height: 1.6;
+}
+.source-freshness strong {
+  color: var(--soft);
+  font-weight: 600;
+}
+.market-refresh {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+}
+.cyber-card,
+.cyber-summary {
+  margin-bottom: var(--gap);
+}
+.cyber-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  flex-wrap: wrap;
+}
+.cyber-card p,
+.cyber-summary p {
+  color: var(--soft);
+  font-size: 14px;
+}
+.cyber-card a,
+.cyber-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cyber-date {
+  flex-wrap: wrap;
+  color: var(--soft);
+  font-size: 12.5px;
+}
+.cyber-date input {
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  padding: 7px;
+}
+.light .cyber-date input {
+  color-scheme: light;
+}
+.cyber-series {
+  align-self: start;
+  margin: 12px 0 4px;
+}
+.cyber-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 0;
+}
+.cyber-metrics div {
+  background: var(--bg);
+  padding: 9px 11px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.cyber-metrics dd {
+  color: var(--text);
+  font-size: 16px;
+  margin-top: 4px;
+}
+.cyber-health {
+  grid-template-columns: 1fr 1.45fr;
+}
 .fx-heading {
   gap: 6px;
   margin-bottom: 12px;

@@ -89,7 +89,46 @@ writeFileSync(
     {
       openapi: "3.1.0",
       info: { title: "SwanClock AI", version: "1.0.0" },
-      paths: routes,
+      paths: {
+        ...routes,
+        ...Object.fromEntries(
+          [
+            "/api/cyber-risk",
+            "/api/cyber-risk/history",
+            "/api/cyber-risk/components",
+            "/api/cyber-risk/incidents",
+            "/api/sources/status",
+            "/api/health/freshness",
+          ].map((path) => [
+            path,
+            {
+              get: {
+                summary: path,
+                parameters: path.startsWith("/api/cyber-risk")
+                  ? [
+                      {
+                        name: "date",
+                        in: "query",
+                        schema: { type: "string", format: "date" },
+                      },
+                    ]
+                  : [],
+                responses: {
+                  200: {
+                    description: "Current snapshot or requested records",
+                    content: { "application/json": { schema: obj } },
+                  },
+                  ...(path === "/api/health/freshness"
+                    ? {
+                        503: { description: "Publication overdue or degraded" },
+                      }
+                    : {}),
+                },
+              },
+            },
+          ]),
+        ),
+      },
     },
     null,
     2,

@@ -1,8 +1,9 @@
-import { getDailyRates } from "@/lib/data/daily-rates";
+import { getTreasury } from "@/lib/data/markets";
 import { Plot } from "./charts";
 
 export async function TreasuryPanel() {
-  const { rows, source, status, checkedAt } = await getDailyRates();
+  const { data, source, status, checkedAt } = await getTreasury();
+  const rows = data?.rows.slice(-252) ?? [];
   const last = rows.at(-1);
   return (
     <section className="panel treasury" aria-labelledby="treasury-heading">

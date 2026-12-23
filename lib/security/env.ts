@@ -4,6 +4,10 @@ const db = z
   .regex(/^postgres(ql)?:\/\//)
   .optional();
 const config = z.object({
+  CSI_SWANCLOCK_COMPARISON: z
+    .enum(["0", "1"])
+    .default("0")
+    .transform((v) => v === "1"),
   SWAN_MODE: z.enum(["demo", "live"]).default("demo"),
   DATABASE_URL: db,
   READ_DATABASE_URL: db,

@@ -20,18 +20,19 @@ export function external(value: string, hosts: string[]) {
   }
 }
 const requests = new Map<string, { at: number; count: number }>();
-export function allow(request: Request, limit = 100) {
+export function allow(request: Request, limit = 100, scope = "api") {
   const ip = process.env.VERCEL
     ? (request.headers.get("x-vercel-forwarded-for")?.split(",")[0] ?? "shared")
     : "local";
+  const key = scope + ":" + ip;
   const now = Date.now();
   if (requests.size > 5000) {
     for (const [k, v] of requests) if (v.at <= now) requests.delete(k);
-    if (requests.size > 5000 && !requests.has(ip)) return false;
+    if (requests.size > 5000 && !requests.has(key)) return false;
   }
-  const prev = requests.get(ip);
+  const prev = requests.get(key);
   if (!prev || prev.at <= now) {
-    requests.set(ip, { at: now + 60000, count: 1 });
+    requests.set(key, { at: now + 60000, count: 1 });
     return true;
   }
   return ++prev.count <= limit;

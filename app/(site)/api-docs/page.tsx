@@ -36,6 +36,26 @@ export default function Page() {
         endpoint takes no parameters. It returns partial results when possible
         and HTTP 503 when all four sources are unavailable.
       </p>
+      <h2>Cyber Risk and freshness</h2>
+      <ul>
+        <li>
+          <code>GET /api/cyber-risk</code> returns the latest CSI snapshot and
+          confidence.
+        </li>
+        <li>
+          <code>GET /api/cyber-risk/history</code>, <code>/components</code> and{" "}
+          <code>/incidents</code> return the corresponding records. These
+          endpoints accept an optional <code>date=YYYY-MM-DD</code>.
+        </li>
+        <li>
+          <code>GET /api/sources/status</code> returns per-feed health,
+          publication timing and the archive state.
+        </li>
+        <li>
+          <code>GET /api/health/freshness</code> returns HTTP 503 when
+          publication is overdue or a source is degraded.
+        </li>
+      </ul>
       <h2>SwanClock endpoints</h2>
       {paths.map((p) => (
         <p key={p}>

@@ -1,6 +1,7 @@
 import { headers, options } from "@/lib/api";
 import { getMarkets } from "@/lib/data/markets";
 import { allow } from "@/lib/security/guard";
+import { getArchive, checkArchive } from "@/lib/data/archive";
 
 export const dynamic = "force-dynamic";
 export const OPTIONS = options;
@@ -20,7 +21,7 @@ export async function GET(request: Request) {
       },
     );
   }
-  const data = await getMarkets();
+  const [data, archive] = await Promise.all([getMarkets(), getArchive()]);
   const sources = Object.values(data);
   const status = sources.every((s) => s.status === "unavailable")
     ? "unavailable"
@@ -32,6 +33,7 @@ export async function GET(request: Request) {
       meta: {
         mode: "published",
         status,
+        publication: checkArchive(archive),
         units: {
           ofr: "OFR Financial Stress Index points. Rank is the SwanClock percentile over 252 preceding observations.",
           ecb: "ECB reference rates per EUR, as published by the European Central Bank",
@@ -41,6 +43,9 @@ export async function GET(request: Request) {
       },
       data,
     },
-    { status: status === "unavailable" ? 503 : 200, headers },
+    {
+      status: status === "unavailable" ? 503 : 200,
+      headers: { ...headers, "Cache-Control": "no-store" },
+    },
   );
 }
