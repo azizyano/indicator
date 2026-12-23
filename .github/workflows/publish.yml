@@ -1,7 +1,7 @@
 name: Publish observations
 on:
   schedule:
-    - cron: "32 * * * *"
+    - cron: "57 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
