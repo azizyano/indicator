@@ -1,4 +1,4 @@
-import { readFile, writeFile, rename } from "node:fs/promises";
+import { appendFile, readFile, writeFile, rename } from "node:fs/promises";
 import { archiveSchema } from "../lib/data/archive-format";
 import { refreshArchive } from "../lib/data/publisher";
 
@@ -82,6 +82,25 @@ async function run() {
   });
   if (!saved.ok)
     throw Error("Cannot persist observations. HTTP " + saved.status);
+  const previous = old?.feeds.ofr.observedAt ?? "";
+  const ofr = archive.feeds.ofr;
+  const value = ofr.data?.rows.at(-1)?.value;
+  if (
+    process.env.GITHUB_OUTPUT &&
+    ofr.observedAt &&
+    value !== undefined &&
+    !ofr.errorMessage
+  ) {
+    await appendFile(
+      process.env.GITHUB_OUTPUT,
+      [
+        `ofr_date=${ofr.observedAt}`,
+        `ofr_value=${value}`,
+        `ofr_previous=${previous}`,
+        `ofr_advanced=${Boolean(previous && ofr.observedAt > previous)}`,
+      ].join("\n") + "\n",
+    );
+  }
   console.log(
     JSON.stringify({
       event: "observations_published",

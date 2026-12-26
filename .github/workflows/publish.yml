@@ -1,13 +1,14 @@
 name: Publish observations
 on:
   schedule:
-    - cron: "57 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
     paths:
       - ".github/workflows/publish.yml"
       - "workers/publish.ts"
+      - "workers/verify-publication.mjs"
       - "lib/data/archive-format.ts"
       - "lib/data/publisher.ts"
       - "lib/data/cyber-providers.ts"
@@ -23,16 +24,53 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
+      - name: Check whether the archive is due
+        id: due
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then
+            echo "refresh=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if archive=$(gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GITHUB_REPOSITORY/contents/latest.json?ref=observations") &&
+            jq -e '(.publishedAt | type == "string") and (.feeds.ofr.data != null) and (.feeds.ofr.errorMessage == null)' <<< "$archive" >/dev/null &&
+            stamp=$(date -u -d "$(jq -r '.publishedAt' <<< "$archive")" +%s); then
+            age=$(( $(date -u +%s) - stamp ))
+            if (( age >= 0 && age < 55 * 60 )); then
+              echo "Archive is fresh. Skipping this polling opportunity."
+              echo "refresh=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "refresh=true" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
+        if: steps.due.outputs.refresh == 'true'
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
+        if: steps.due.outputs.refresh == 'true'
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+        if: steps.due.outputs.refresh == 'true'
       - run: npm exec -- tsx workers/publish.ts
+        id: publish
+        if: steps.due.outputs.refresh == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Install Chromium for the live chart check
+        if: steps.publish.outputs.ofr_date != '' && (steps.publish.outputs.ofr_advanced == 'true' || github.event_name != 'schedule')
+        run: npx playwright install --with-deps chromium
+      - name: Verify the production chart picks up the OFR publication
+        if: steps.publish.outputs.ofr_date != '' && (steps.publish.outputs.ofr_advanced == 'true' || github.event_name != 'schedule')
+        env:
+          OFR_OBSERVATION: ${{ steps.publish.outputs.ofr_date }}
+          OFR_VALUE: ${{ steps.publish.outputs.ofr_value }}
+          OFR_PREVIOUS: ${{ steps.publish.outputs.ofr_previous }}
+        run: node workers/verify-publication.mjs

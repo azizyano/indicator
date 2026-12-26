@@ -217,6 +217,27 @@ test("an open chart refreshes across UTC midnight and keeps its range", async ({
   await expect(week).toHaveAttribute("aria-pressed", "true");
   await expect(history.locator(".recharts-area-curve").first()).toBeVisible();
 });
+test("the open published chart refreshes automatically and keeps the selected range", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-12-26T10:32:00Z") });
+  await page.goto("/");
+  const range = page
+    .locator(".history")
+    .getByRole("button", { name: "7D", exact: true });
+  await range.click();
+  await expect(range).toHaveAttribute("aria-pressed", "true");
+  const automatic = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/" &&
+      response.request().headers().rsc === "1" &&
+      response.ok(),
+  );
+  await page.clock.fastForward(185_000);
+  await automatic;
+  await expect(range).toHaveAttribute("aria-pressed", "true");
+});
+
 test("mobile overview, navigation, research and historical laboratory", async ({
   page,
 }) => {
