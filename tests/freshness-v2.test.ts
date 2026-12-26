@@ -5,6 +5,7 @@ import { refreshArchive } from "../lib/data/publisher";
 import { GET } from "../app/api/v1/markets/route";
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 const state = vi.hoisted(() => ({ archive: null as Archive | null }));
 vi.mock("../lib/data/archive", () => ({
   getArchive: async () => state.archive,
@@ -31,6 +32,7 @@ const api = async () => {
 };
 test("scheduled archive advances Dec 17 to Dec 18, survives an outage, then recovers without a code change", async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(Error("offline")));
   try {
     const inputs =
       (latest: string, fail = false) =>
@@ -91,6 +93,57 @@ test("scheduled archive advances Dec 17 to Dec 18, survives an outage, then reco
       },
     });
   } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    state.archive = null;
+  }
+});
+
+test("a missed publication cannot pin the API to the old OFR observation", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  try {
+    vi.setSystemTime(new Date("2026-12-28T18:00:00Z"));
+    state.archive = await refreshArchive(
+      null,
+      "2026-12-26T04:44:48.760Z",
+      async (url) => {
+        if (url.includes("fsi.csv"))
+          return [columns, row("2026-12-23", -2.255)].join("\n");
+        throw Error("offline");
+      },
+    );
+    const official = vi.fn(async (url: string) => {
+      if (url.includes("fsi.csv"))
+        return new Response(
+          [columns, row("2026-12-23", -2.255), row("2026-12-24", -2.12)].join(
+            "\n",
+          ),
+        );
+      throw Error("offline");
+    });
+    vi.stubGlobal("fetch", official);
+    expect(await api()).toMatchObject({
+      observedAt: "2026-12-24",
+      delivery: "direct",
+    });
+    official.mockImplementation(async (url) => {
+      if (url.includes("fsi.csv"))
+        return new Response([columns, row("2026-12-22", -2)].join("\n"));
+      throw Error("offline");
+    });
+    expect(await api()).toMatchObject({
+      observedAt: "2026-12-23",
+      delivery: "archive",
+      status: "stale",
+    });
+    official.mockRejectedValue(Error("offline"));
+    expect(await api()).toMatchObject({
+      observedAt: "2026-12-23",
+      delivery: "archive",
+      status: "stale",
+    });
+  } finally {
+    vi.unstubAllGlobals();
     vi.useRealTimers();
     state.archive = null;
   }

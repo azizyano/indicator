@@ -82,7 +82,13 @@ function published<K extends MarketId>(id: K, feed: Archive["feeds"][K]) {
       : health.status === "unavailable"
         ? ("unavailable" as const)
         : ("ok" as const);
-  return { ...feed, health, status, checkedAt: feed.lastSuccessfulFetch };
+  return {
+    ...feed,
+    health,
+    status,
+    checkedAt: feed.lastSuccessfulFetch,
+    delivery: "archive" as const,
+  };
 }
 function directHealth<
   T extends {
@@ -94,6 +100,7 @@ function directHealth<
 >(id: MarketId, result: T) {
   return {
     ...result,
+    delivery: "direct" as const,
     health: freshness(id, {
       source: result.source,
       observedAt: result.observedAt,
@@ -105,11 +112,40 @@ function directHealth<
     }),
   };
 }
+type PublishedMarket<T> = {
+  observedAt: string | null;
+  checkedAt: string | null;
+  data: T | null;
+  status: "ok" | "stale" | "unavailable";
+  health: ReturnType<typeof freshness>;
+};
+
+async function readMarket<
+  T,
+  A extends PublishedMarket<T>,
+  D extends PublishedMarket<T>,
+>(archived: A | null, readDirect: () => Promise<D>): Promise<A | D> {
+  if (archived?.data && archived.status === "ok") return archived;
+  const direct = await readDirect();
+  if (!archived?.data) return direct.data ? direct : (archived ?? direct);
+  if (!direct.data || !direct.observedAt) return archived;
+  const ahead =
+    Date.parse(direct.observedAt) - Date.parse(archived.observedAt ?? "");
+  if (ahead > 0) return direct;
+  if (
+    ahead === 0 &&
+    direct.health.dataQuality === "published" &&
+    Date.parse(direct.checkedAt ?? "") > Date.parse(archived.checkedAt ?? "")
+  )
+    return direct;
+  return archived;
+}
 export async function getStress() {
   const archive = await getArchive();
-  const result = archive
-    ? published("ofr", archive.feeds.ofr)
-    : directHealth("ofr", await directStress());
+  const result = await readMarket(
+    archive ? published("ofr", archive.feeds.ofr) : null,
+    async () => directHealth("ofr", await directStress()),
+  );
   if (result.status === "stale")
     return {
       ...result,
@@ -119,19 +155,26 @@ export async function getStress() {
 }
 export async function getCurrency() {
   const archive = await getArchive();
-  return archive
-    ? published("ecb", archive.feeds.ecb)
-    : directHealth("ecb", await directCurrency());
+  return readMarket(
+    archive ? published("ecb", archive.feeds.ecb) : null,
+    async () => directHealth("ecb", await directCurrency()),
+  );
 }
 export async function getReleases() {
   const archive = await getArchive();
-  return archive
-    ? published("fed", archive.feeds.fed)
-    : directHealth("fed", await directReleases());
+  return readMarket(
+    archive ? published("fed", archive.feeds.fed) : null,
+    async () => directHealth("fed", await directReleases()),
+  );
 }
 export async function getTreasury() {
   const archive = await getArchive();
-  if (archive) return published("treasury", archive.feeds.treasury);
+  return readMarket(
+    archive ? published("treasury", archive.feeds.treasury) : null,
+    readTreasuryDirect,
+  );
+}
+async function readTreasuryDirect() {
   const { rows, ...rates } = await getDailyRates();
   return directHealth("treasury", {
     ...rates,

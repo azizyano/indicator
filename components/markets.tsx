@@ -33,7 +33,7 @@ function State({ status }: { status: "ok" | "stale" | "unavailable" }) {
 }
 
 async function Stress() {
-  const { data, status, observedAt, health } = await readStress();
+  const { data, status, observedAt, health, delivery } = await readStress();
   const latest = data?.rows.at(-1);
   const prior = data?.rows.at(-2);
   const level = !latest
@@ -90,7 +90,11 @@ async function Stress() {
         <a className="accent" href={ofr}>
           Office of Financial Research ↗
         </a>{" "}
-        · The dial ranks recent stress. The chart shows the original index.
+        ·{" "}
+        {delivery === "direct"
+          ? "Checked directly with OFR."
+          : "Scheduled archive."}{" "}
+        The dial ranks recent stress. The chart shows the original index.
       </p>
       <SourceFreshness health={health} />
     </>
