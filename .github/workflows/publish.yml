@@ -1,7 +1,12 @@
 name: Publish observations
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"
+    - cron: "22,52 * * * *"
+  workflow_call:
+    inputs:
+      delay_minutes:
+        type: number
+        required: true
   workflow_dispatch:
   push:
     branches: [main]
@@ -18,11 +23,23 @@ on:
       - "lib/scoring/cyber.ts"
 permissions:
   contents: write
-concurrency:
-  group: publish-observations
-  cancel-in-progress: false
 jobs:
+  delay:
+    if: inputs.delay_minutes > 0
+    permissions: {}
+    runs-on: ubuntu-latest
+    environment:
+      name: archive-wait-${{ inputs.delay_minutes }}
+      deployment: false
+    steps:
+      - run: echo "Archive check timer elapsed."
   publish:
+    needs: delay
+    if: "!cancelled() && (needs.delay.result == 'success' || needs.delay.result == 'skipped')"
+    # Only hold the writer lock after the timer expires.
+    concurrency:
+      group: publish-observations
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -30,9 +47,10 @@ jobs:
         id: due
         env:
           GH_TOKEN: ${{ github.token }}
+          TIMED_CHECK: ${{ inputs.delay_minutes > 0 }}
         shell: bash
         run: |
-          if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then
+          if [[ "$GITHUB_EVENT_NAME" != schedule && "$TIMED_CHECK" != true ]]; then
             echo "refresh=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -51,6 +69,8 @@ jobs:
       - uses: actions/checkout@v4
         if: steps.due.outputs.refresh == 'true'
         with:
+          # A queued check may predate a publisher fix on the default branch.
+          ref: ${{ inputs.delay_minutes > 0 && 'refs/heads/main' || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         if: steps.due.outputs.refresh == 'true'
@@ -65,10 +85,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Install Chromium for the live chart check
-        if: steps.publish.outputs.ofr_date != '' && (steps.publish.outputs.ofr_advanced == 'true' || github.event_name != 'schedule')
+        if: steps.publish.outputs.ofr_date != '' && (steps.publish.outputs.ofr_advanced == 'true' || (github.event_name != 'schedule' && !inputs.delay_minutes))
         run: npx playwright install --with-deps chromium
       - name: Verify the production chart picks up the OFR publication
-        if: steps.publish.outputs.ofr_date != '' && (steps.publish.outputs.ofr_advanced == 'true' || github.event_name != 'schedule')
+        if: steps.publish.outputs.ofr_date != '' && (steps.publish.outputs.ofr_advanced == 'true' || (github.event_name != 'schedule' && !inputs.delay_minutes))
         env:
           OFR_OBSERVATION: ${{ steps.publish.outputs.ofr_date }}
           OFR_VALUE: ${{ steps.publish.outputs.ofr_value }}
