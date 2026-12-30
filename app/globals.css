@@ -1200,6 +1200,16 @@ details {
   align-self: start;
   margin: 12px 0 4px;
 }
+.cyber-caption {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 10px 0 0;
+}
+@media (max-width: 780px) {
+  .cyber-history { min-height: 390px; }
+  .cyber-history .legend { margin-block: 10px; }
+  .cyber-summary .cyber-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 .cyber-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

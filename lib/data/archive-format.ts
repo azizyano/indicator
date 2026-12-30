@@ -51,6 +51,7 @@ export type Component = z.infer<typeof component>;
 const signals = z.record(component, z.number().min(0).max(100).nullable());
 const measured = z.record(component, z.number().min(0).max(100).nullable());
 const scoreSample = z.object({
+  reconstructed: z.boolean().optional(),
   time: stamp,
   signals,
   normalized: measured,
@@ -74,6 +75,7 @@ export type CyberSample = z.infer<typeof scoreSample>;
 const observationRows = z.array(row).max(400);
 export const archiveSchema = z.object({
   version: z.literal(1),
+  cyberModel: z.string().optional(),
   publishedAt: stamp,
   feeds: z.object({
     ofr: feed(
@@ -94,6 +96,8 @@ export const archiveSchema = z.object({
         .max(100),
     ),
     cloudflare: eventFeed,
+    github: feed(z.array(eventSchema).max(500)).optional(),
+    vercel: feed(z.array(eventSchema).max(500)).optional(),
     google: eventFeed,
     azure: eventFeed,
     aws: eventFeed,

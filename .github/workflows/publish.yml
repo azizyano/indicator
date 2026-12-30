@@ -17,6 +17,8 @@ on:
       - "lib/data/archive-format.ts"
       - "lib/data/publisher.ts"
       - "lib/data/cyber-providers.ts"
+      - "lib/data/status-history.ts"
+      - "lib/data/cyber-series.ts"
       - "lib/data/freshness.ts"
       - "lib/data/market-formats.ts"
       - "lib/data/treasury-format.ts"

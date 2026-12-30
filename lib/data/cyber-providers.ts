@@ -4,6 +4,16 @@ import { external } from "../security/guard";
 import type { CyberEvent } from "./archive-format";
 
 export const cyberSources = {
+  github: {
+    name: "GitHub",
+    url: "https://www.githubstatus.com/api/v2/incidents.json",
+    docs: "https://www.githubstatus.com/history",
+  },
+  vercel: {
+    name: "Vercel",
+    url: "https://www.vercel-status.com/api/v2/incidents.json",
+    docs: "https://www.vercel-status.com/history",
+  },
   cloudflare: {
     name: "Cloudflare",
     url: "https://www.cloudflarestatus.com/api/v2/incidents.json",
@@ -39,7 +49,7 @@ export type CyberSource = keyof typeof cyberSources;
 const text = z.string().min(1).max(240);
 const cfIncident = z.object({
   id: text,
-  started_at: z.string().optional(),
+  started_at: z.string().nullish(),
   created_at: z.string(),
   resolved_at: z.string().nullish(),
   shortlink: z.string(),
@@ -68,6 +78,7 @@ const iso = (time: unknown) =>
 export function parseCyber(id: CyberSource, raw: string, now: string) {
   const source = cyberSources[id];
   const events: CyberEvent[] = [];
+  let windowStart = Infinity;
   function add(
     fields: Pick<
       CyberEvent,
@@ -131,11 +142,16 @@ export function parseCyber(id: CyberSource, raw: string, now: string) {
         severity: item.status_impact === "SERVICE_OUTAGE" ? 75 : 45,
       });
     }
-  } else if (id === "cloudflare") {
+  } else if (id === "cloudflare" || id === "github" || id === "vercel") {
     for (const item of z
       .object({ incidents: z.array(cfIncident) })
       .parse(JSON.parse(raw)).incidents) {
-      const url = external(item.shortlink, ["www.cloudflarestatus.com"]);
+      const url =
+        id === "cloudflare"
+          ? external(item.shortlink, ["www.cloudflarestatus.com"])
+          : /^[a-z0-9]+$/i.test(item.id)
+            ? new URL("/incidents/" + item.id, source.docs).href
+            : null;
       const published = iso(item.created_at),
         began = iso(item.started_at ?? item.created_at),
         ended = iso(item.resolved_at);
@@ -149,7 +165,7 @@ export function parseCyber(id: CyberSource, raw: string, now: string) {
       add({
         id: item.id,
         url,
-        title: "Cloudflare " + item.impact + " disruption",
+        title: source.name + " " + item.impact + " disruption",
         kind: "outage",
         published,
         began,
@@ -208,6 +224,8 @@ export function parseCyber(id: CyberSource, raw: string, now: string) {
         published = iso(item.pubDate),
         url = external(item.link, [host]);
       if (!published || !url) continue;
+      if (published <= now)
+        windowStart = Math.min(windowStart, Date.parse(published));
       if (
         id === "nist" &&
         /post.quantum|quantum.resistant|quantum.safe/i.test(item.title) &&
@@ -248,6 +266,7 @@ export function parseCyber(id: CyberSource, raw: string, now: string) {
     // For a valid empty status feed this time records a successful check of
     // that feed, not the timestamp of an incident.
     observedAt: now,
+    windowStart,
     data: events
       .sort((a, b) => b.published.localeCompare(a.published))
       .slice(0, 100),

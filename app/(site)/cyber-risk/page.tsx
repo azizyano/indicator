@@ -64,7 +64,7 @@ export default async function CyberPage({
               type="date"
               id="cyber-date"
               name="date"
-              defaultValue={date}
+              defaultValue={sampleDate}
               max={new Date().toISOString().slice(0, 10)}
               required
             />
@@ -87,7 +87,7 @@ export default async function CyberPage({
         <section className="panel dial">
           <h2>
             Cyber Stress Index{" "}
-            <InfoTip text="CSI measures relative stress from independent, published observations. Its weights and thresholds are research assumptions." />
+            <InfoTip text="This experimental score tracks operational and policy pressure. It cannot estimate the probability of an attack." />
           </h2>
           <Gauge
             score={point?.smoothed ?? null}
@@ -96,7 +96,8 @@ export default async function CyberPage({
           />
           <p className="dial-bottom">
             {view.lastSampleAt
-              ? utcLabel(view.lastSampleAt)
+              ? (point?.reconstructed ? "Reconstructed · " : "") +
+                utcLabel(view.lastSampleAt)
               : "Awaiting a published sample"}
           </p>
         </section>
@@ -107,7 +108,7 @@ export default async function CyberPage({
         <p>{view.summary}</p>
         <dl className="cyber-metrics">
           {[
-            ["24-hour change", display(metrics?.change24h, " pts")],
+            ["1-day change", display(metrics?.change24h, " pts")],
             ["7-day change", display(metrics?.change7d, " pts")],
             ["30-day change", display(metrics?.change30d, " pts")],
             ["Momentum", display(metrics?.momentum, " pts/day")],
@@ -116,7 +117,7 @@ export default async function CyberPage({
             ["Confidence", display(point?.confidence, " / 100")],
             ["Model weight covered", display(point?.coverage, "%")],
             [
-              "Confirmed operators",
+              "Operators with confirmed attacks",
               point?.signals.I == null ? "—" : String(point.confirmed),
             ],
           ].map(([label, value]) => (
@@ -162,12 +163,12 @@ export default async function CyberPage({
         />
         <CyberTimeline
           title="Government emergency activity"
-          events={events.filter((e) => e.kind === "directive")}
+          events={view.advisories.filter((e) => e.kind === "directive")}
           empty="No verified original CISA emergency directives are available from the connected source."
         />
         <CyberTimeline
           title="Quantum transition monitor"
-          events={events.filter((e) => e.kind === "pqc")}
+          events={view.advisories.filter((e) => e.kind === "pqc")}
           empty="No matching NIST post-quantum transition announcements in the collected window."
         />
         <section className="panel list">

@@ -9,7 +9,9 @@ import { cyberSources, parseCyber } from "./cyber-providers";
 import { urls, stress, currency, releases } from "./market-formats";
 import { parseYear, treasury } from "./treasury-format";
 import { dayMs, freshness, hourMs } from "./freshness";
-import { cyberPoint, decay, emptySignals, knownEvents } from "../scoring/cyber";
+import { csiModel } from "../scoring/cyber";
+import { loadCalendar } from "./status-history";
+import { buildCyberSeries } from "./cyber-series";
 
 export type Download = (url: string) => Promise<string>;
 const safeAgent = "SwanClock/2.0 (+https://swanclock-ai.vercel.app/about)";
@@ -21,7 +23,9 @@ export async function downloadPublished(url: string) {
         redirect: "error",
         cache: "no-store",
         headers: { "User-Agent": safeAgent },
-        signal: AbortSignal.timeout(6_000),
+        signal: AbortSignal.timeout(
+          url.includes("/history?page=") ? 30_000 : 6_000,
+        ),
       });
       if (res.ok && res.body) {
         const reader = res.body.getReader();
@@ -88,7 +92,12 @@ async function treasuryRows(now: string, get: Download) {
   );
   return { observedAt: rows.at(-1)!.date.slice(0, 10), data: { rows } };
 }
-function eventsMerge(previous: CyberEvent[], next: CyberEvent[], now: string) {
+function eventsMerge(
+  previous: CyberEvent[],
+  next: CyberEvent[],
+  now: string,
+  limit = 300,
+) {
   const old = new Map(previous.map((e) => [e.id, e]));
   const observations = new Map<string, CyberEvent>(
     next.map((e) => [
@@ -107,35 +116,9 @@ function eventsMerge(previous: CyberEvent[], next: CyberEvent[], now: string) {
   }
   return [...observations.values()]
     .sort((a, b) => b.published.localeCompare(a.published))
-    .slice(0, 300);
+    .slice(0, limit);
 }
-function eventHours(events: CyberEvent[], now: number) {
-  const cutoff = now - dayMs;
-  const ranges = events
-    .filter(
-      (e) =>
-        e.kind === "outage" && e.began && e.active !== null && e.severity >= 45,
-    )
-    .map((e) => ({
-      operator: e.operator,
-      start: Math.max(cutoff, Date.parse(e.began!)),
-      end: e.ended ? Math.min(now, Date.parse(e.ended)) : e.active ? now : 0,
-    }))
-    .filter((e) => e.start < e.end);
-  const times = [...new Set(ranges.flatMap((e) => [e.start, e.end]))].sort(
-    (a, b) => a - b,
-  );
-  let overlap = 0;
-  for (let i = 1; i < times.length; i++) {
-    const operators = new Set(
-      ranges
-        .filter((e) => e.start <= times[i - 1] && e.end >= times[i])
-        .map((e) => e.operator),
-    );
-    if (operators.size >= 2) overlap += times[i] - times[i - 1];
-  }
-  return (100 * overlap) / dayMs;
-}
+
 export async function refreshArchive(
   previous: Archive | null,
   now: string,
@@ -200,7 +183,10 @@ export async function refreshArchive(
     }
   }
   const old = previous?.feeds;
+  let nistStart = Infinity;
   const eventIds = [
+    "github",
+    "vercel",
     "cloudflare",
     "google",
     "azure",
@@ -223,7 +209,9 @@ export async function refreshArchive(
     ),
     ...eventIds.map((id) =>
       acquire(id, cyberSources[id].url, old?.[id], async () => {
-        const latest = parseCyber(id, await get(cyberSources[id].url), now);
+        const raw = await get(cyberSources[id].url);
+        const latest = parseCyber(id, raw, now);
+        if (id === "nist") nistStart = latest.windowStart;
         const duplicates =
           latest.data.length - new Set(latest.data.map((row) => row.id)).size;
         if (duplicates)
@@ -234,7 +222,12 @@ export async function refreshArchive(
           });
         return {
           ...latest,
-          data: eventsMerge(old?.[id]?.data ?? [], latest.data, now),
+          data: eventsMerge(
+            old?.[id]?.data ?? [],
+            latest.data,
+            now,
+            id === "github" || id === "vercel" ? 500 : 300,
+          ),
         };
       }),
     ),
@@ -265,55 +258,53 @@ export async function refreshArchive(
   const events = Object.fromEntries(
     eventIds.map((id, i) => [id, cyber[i]]),
   ) as Pick<Archive["feeds"], (typeof eventIds)[number]>;
-  const signals = emptySignals();
   const at = Date.parse(now);
-  const healthy = (id: (typeof eventIds)[number]) =>
-    freshness(id, events[id], at).status === "current";
-  const stableOps = (["cloudflare", "google"] as const).filter(healthy);
-  const observations = knownEvents(
-    Object.values(events).flatMap((f) => f.data ?? []),
-    at,
-  );
-  if (stableOps.length === 2) signals.D = eventHours(observations, at);
-  if (healthy("nist"))
-    signals.Q = Math.min(
-      100,
-      observations
-        .filter((e) => e.kind === "pqc")
-        .reduce((total, e) => total + decay(e, at), 0),
-    );
-  if (healthy("cisa"))
-    signals.G = Math.min(
-      100,
-      observations
-        .filter((e) => e.kind === "directive")
-        .reduce((total, e) => total + decay(e, at), 0),
-    );
-  const history = previous?.cyber ?? [];
-  const point = cyberPoint(
+  const bootstrap = previous?.cyberModel !== csiModel.version;
+  let calendarStart: number | undefined;
+  if (
+    bootstrap &&
+    (["github", "vercel", "cisa"] as const).every(
+      (id) => events[id]?.data && !events[id]?.errorMessage,
+    )
+  ) {
+    try {
+      const calendars = await Promise.all(
+        (["github", "vercel"] as const).map(async (id) => ({
+          id,
+          ...(await loadCalendar(id, now, get)),
+        })),
+      );
+      calendarStart = Math.max(...calendars.map((c) => c.start));
+      for (const { id, data } of calendars) {
+        const feed = events[id]!;
+        feed.data = eventsMerge(data, feed.data!, now, 500);
+      }
+    } catch (error) {
+      statusLog({
+        event: "cyber_history_unavailable",
+        reason: error instanceof Error ? error.name : "unknown",
+        retry: "next publication",
+      });
+    }
+  }
+  const history = buildCyberSeries(
+    events,
     now,
-    signals,
-    {
-      Q: { fresh: healthy("nist"), reliability: 0.9, sources: 1 },
-      G: { fresh: healthy("cisa"), reliability: 0.9, sources: 1 },
-      D: {
-        fresh: stableOps.length === 2,
-        reliability: 0.95,
-        sources: stableOps.length,
-      },
-    },
-    observations,
-    history,
+    previous?.cyber ?? [],
+    calendarStart,
+    nistStart,
   );
-  const days = new Map<string, typeof point>();
-  const recent = new Map<number, typeof point>();
-  for (const p of [...history, point]) {
+  const days = new Map<string, Archive["cyber"][number]>();
+  const recent = new Map<number, Archive["cyber"][number]>();
+  for (const p of history) {
     const time = Date.parse(p.time);
     if (at - time < 48 * hourMs) recent.set(Math.floor(time / hourMs), p);
     else days.set(p.time.slice(0, 10), p);
   }
   const next = archiveSchema.parse({
     version: 1,
+    cyberModel:
+      calendarStart !== undefined || !bootstrap ? csiModel.version : undefined,
     publishedAt: now,
     feeds: { ofr, ecb, treasury: rates, fed, ...events },
     cyber: [...[...days.values()].slice(-400), ...recent.values()],

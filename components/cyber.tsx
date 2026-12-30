@@ -74,7 +74,11 @@ export function InfrastructureStatus({
     <section className="panel list">
       <h2>Infrastructure availability</h2>
       {sources
-        .filter((s) => ["cloudflare", "google", "aws", "azure"].includes(s.id))
+        .filter((s) =>
+          ["cloudflare", "google", "github", "vercel", "aws", "azure"].includes(
+            s.id,
+          ),
+        )
         .map((s) => (
           <div key={s.id} className="factor cyber-health">
             <a className="accent" href={s.link}>

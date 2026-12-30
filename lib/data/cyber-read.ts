@@ -20,11 +20,21 @@ export async function readCyber(date?: string) {
   const live =
     point !== null && Date.now() - Date.parse(point.time) <= 3 * 3600_000;
   const cutoff = date ? Date.parse(date + "T23:59:59.999Z") : Date.now();
+  const reports = (Object.keys(cyberSources) as CyberSource[]).flatMap(
+    (id) => archive?.feeds[id]?.data ?? [],
+  );
   const events = knownEvents(
-    (Object.keys(cyberSources) as CyberSource[]).flatMap(
-      (id) => archive?.feeds[id].data ?? [],
+    point?.reconstructed
+      ? reports
+          .filter(
+            (e) => e.kind !== "outage" || (e.ended && e.ended <= point.time),
+          )
+          .map((e) => ({ ...e, firstSeen: undefined }))
+      : reports,
+    Math.min(
+      cutoff,
+      Date.parse(point?.time ?? archive?.publishedAt ?? "") || cutoff,
     ),
-    cutoff,
   ).sort((a, b) => b.published.localeCompare(a.published));
   const sources = Object.entries(cyberSources).map(([key, s]) => {
     const id = key as CyberSource;
@@ -47,7 +57,8 @@ export async function readCyber(date?: string) {
       ...health,
       observedAt: latest,
       active:
-        data === null || !["cloudflare", "google"].includes(id)
+        data === null ||
+        !["cloudflare", "google", "github", "vercel"].includes(id)
           ? null
           : data.filter((e) => e.active === true).length,
     };
@@ -62,14 +73,14 @@ export async function readCyber(date?: string) {
   const effective = date || live ? point : null;
   const metrics = effective ? cyberMetrics(effective, history) : null;
   const available = components
-    .filter((c) => c.value !== null)
+    .filter((c) => c.value !== null && c.value > 0)
     .sort((a, b) => b.value! * b.weight - a.value! * a.weight)
     .slice(0, 2);
   const count = components.filter((c) => c.signal !== null).length;
   const summary =
     effective?.smoothed != null
       ? [
-          `Cyber stress was ${effective.smoothed.toFixed(1)} points at the latest selected observation.`,
+          `Cyber stress measured ${effective.smoothed.toFixed(1)} out of 100 with ${effective.coverage}% of model weight available.`,
           ...(metrics?.change7d == null
             ? []
             : [
@@ -82,7 +93,7 @@ export async function readCyber(date?: string) {
                   ".",
               ]
             : []),
-          `Confidence was ${effective.confidence.toFixed(0)} out of 100. ${effective.confirmed} independent operators had verified cyber incidents in the preceding seven days.`,
+          "Service disruptions can have technical causes. Only confirmed cyber incidents can trigger a High or Critical classification.",
         ].join(" ")
       : point === null
         ? "No Cyber Stress observation is available for this date. Source reports remain available below."
@@ -98,6 +109,9 @@ export async function readCyber(date?: string) {
     metrics,
     components,
     events: events.slice(0, 100),
+    advisories: events.filter(
+      (e) => e.kind === "directive" || e.kind === "pqc",
+    ),
     sources,
     summary,
     archivePublishedAt: archive?.publishedAt ?? null,

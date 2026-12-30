@@ -8,7 +8,7 @@ import { clamp, mean, percentile, round } from "../indicators/math";
 import { dayMs } from "../data/freshness";
 
 export const csiModel = {
-  version: "csi-0.1-research",
+  version: "csi-0.2-research",
   weights: { M: 0.15, I: 0.3, G: 0.2, Q: 0.1, D: 0.25 },
   halfLife: { infrastructure: 4, directive: 10, pqc: 30, outage: 1 },
   normalAlpha: 0.2,
@@ -154,7 +154,8 @@ export function cyberPoint(
   const raw = eligible
     ? round(clamp((weighted * 100) / coverage + convergence))
     : null;
-  const previous = prior.at(-1);
+  // Repeated polls replace today's provisional daily EMA, never compound it.
+  const previous = priorDays.at(-1);
   const previousValue =
     previous && now - Date.parse(previous.time) <= 2 * dayMs
       ? previous.smoothed
@@ -201,7 +202,10 @@ export function cyberMetrics(point: CyberSample, history: CyberSample[]) {
   ];
   function change(days: number, end = now, endValue = current) {
     const target = end - days * dayMs;
-    const earlier = prior.findLast((s) => Date.parse(s.time) <= target);
+    const earlier = prior.findLast(
+      (s) =>
+        s.time.slice(0, 10) === new Date(target).toISOString().slice(0, 10),
+    );
     return earlier?.smoothed == null ||
       endValue == null ||
       target - Date.parse(earlier.time) > dayMs
@@ -210,7 +214,10 @@ export function cyberMetrics(point: CyberSample, history: CyberSample[]) {
   }
   const day = change(1),
     week = change(7);
-  const previous = prior.findLast((s) => Date.parse(s.time) <= now - dayMs);
+  const previous = daily.findLast(
+    (s) =>
+      s.time.slice(0, 10) === new Date(now - dayMs).toISOString().slice(0, 10),
+  );
   const velocityBefore = previous
     ? change(1, Date.parse(previous.time), previous.smoothed)
     : null;

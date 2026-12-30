@@ -55,8 +55,28 @@ export default function Page() {
       <p>
         A separate confidence score reflects source coverage, reliability,
         sample size and independent corroboration. High and Critical require
-        verified operational evidence. The historical chart begins with the
-        scheduled archive.
+        verified operational evidence.
+      </p>
+      <p>
+        The infrastructure component averages the decayed disruption reports
+        from GitHub, Vercel, Google Cloud and Cloudflare where covered. Each
+        provider contributes at most 100 points before averaging. Minor, major
+        and critical notices start at 25, 55 and 75 points, multiplied by 0.95
+        and halved each day. Google Cloud service disruptions start at 45. The
+        overlap component measures the percentage of the last 24 hours when at
+        least two operators reported simultaneous disruptions rated 45 or
+        higher. Both components require two providers. Outage notices alone
+        cannot establish a cyberattack.
+      </p>
+      <p>
+        Dates marked reconstructed use the public calendars from{" "}
+        <a href="https://www.githubstatus.com/history">GitHub</a> and{" "}
+        <a href="https://www.vercel-status.com/history">Vercel</a> and other
+        feeds within their observed windows. Only incidents resolved by each UTC
+        cutoff enter the reconstructed series. Sources may revise past reports.
+        These estimates cannot establish what a visitor saw on that day. Live
+        samples include ongoing disruptions. Each check recalculates today’s
+        estimate from the previous daily close. Changes compare UTC dates.
       </p>
       <h2>SwanClock Index</h2>
       <p>{version} · Experimental shadow model</p>

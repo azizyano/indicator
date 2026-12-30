@@ -34,6 +34,7 @@ export function Plot({
   mini = false,
   percent = false,
   stress = false,
+  scoreMax = 100,
 }: {
   rows: PlotRow[];
   main?: string;
@@ -41,6 +42,7 @@ export function Plot({
   mini?: boolean;
   percent?: boolean;
   stress?: boolean;
+  scoreMax?: number;
 }) {
   const id = "gradient" + useId().replace(/[^a-z0-9]/gi, "");
   const [average, setAverage] = useState(true);
@@ -116,8 +118,12 @@ export function Plot({
               hide={mini}
               width={percent || stress ? 56 : 36}
               tickMargin={10}
-              domain={percent || stress ? ["auto", "auto"] : [0, 100]}
-              ticks={percent || stress ? undefined : [0, 20, 40, 60, 80, 100]}
+              domain={percent || stress ? ["auto", "auto"] : [0, scoreMax]}
+              ticks={
+                percent || stress
+                  ? undefined
+                  : Array.from({ length: 6 }, (_, i) => (scoreMax * i) / 5)
+              }
               tickFormatter={percent ? (value) => value + "%" : undefined}
               tickLine={false}
               axisLine={false}

@@ -132,7 +132,7 @@ test("Cyber Risk exposes source confidence, date selection and responsive chart 
   expect(response.mode).toBe("experimental");
   expect(response.data).toHaveLength(5);
   const sourceResponse = await request.get("/api/sources/status");
-  expect((await sourceResponse.json()).sources).toHaveLength(10);
+  expect((await sourceResponse.json()).sources).toHaveLength(12);
   await page.setViewportSize({ width: 320, height: 720 });
   await expect
     .poll(() =>
@@ -141,12 +141,62 @@ test("Cyber Risk exposes source confidence, date selection and responsive chart 
       ),
     )
     .toBe(true);
-  await page.getByLabel("Observation date").fill("2026-12-17");
+  await page.getByLabel("Observation date").fill("2000-01-01");
   await page.getByRole("button", { name: "View", exact: true }).click();
-  await expect(page).toHaveURL(/date=2026-12-17/);
+  await expect(page).toHaveURL(/date=2000-01-01/);
   await expect(
     page.getByText(/No Cyber Stress observation is available for this date/),
   ).toBeVisible();
+});
+
+test("published CSI matches the gauge, all ranges, daily averages and historical snapshots", async ({
+  page,
+  request,
+}) => {
+  test.skip(
+    !process.env.SWAN_READ_ARCHIVE,
+    "Requires the public observation archive",
+  );
+  const latest = (await (await request.get("/api/cyber-risk/latest")).json())
+    .data;
+  expect(latest.point.smoothed).toEqual(expect.any(Number));
+  expect(latest.point.coverage).toBeGreaterThanOrEqual(60);
+  const history = (await (await request.get("/api/cyber-risk/history")).json())
+    .data;
+  const historical = history.findLast(
+    (s: { reconstructed?: boolean; smoothed: number | null }) =>
+      s.reconstructed && s.smoothed != null,
+  );
+  await page.goto("/cyber-risk");
+  const gauge = page.locator(".dial .gauge");
+  await expect(gauge).toHaveAttribute(
+    "aria-label",
+    "Score " + latest.point.smoothed + " " + latest.point.classification,
+  );
+  const panel = page.locator(".cyber-history");
+  for (const [label, count] of [
+    ["7D", 7],
+    ["1M", 30],
+    ["3M", 90],
+    ["1Y", 365],
+  ] as const) {
+    await panel.getByRole("button", { name: label, exact: true }).click();
+    await expect(panel.locator(".legend")).toContainText(count + " days");
+    await expect(panel.locator(".recharts-area-curve")).toBeVisible();
+  }
+  for (const label of ["Raw", "7-session average"]) {
+    await panel.getByRole("button", { name: label, exact: true }).click();
+    await expect(panel.locator(".legend")).toContainText(label);
+    await expect(panel.locator(".recharts-area-curve")).toBeVisible();
+  }
+  if (historical) {
+    await page.goto("/cyber-risk?date=" + historical.time.slice(0, 10));
+    await expect(gauge).toHaveAttribute(
+      "aria-label",
+      "Score " + historical.smoothed + " " + historical.classification,
+    );
+    await expect(page.locator(".dial-bottom")).toContainText("Reconstructed");
+  }
 });
 
 test("desktop interactions and share link", async ({ page, request }) => {

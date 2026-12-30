@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plot } from "./charts";
+import { Plot, dateLabel } from "./charts";
 import type { CyberSample } from "@/lib/data/archive-format";
 
 const options = [
@@ -15,7 +15,7 @@ export function CyberHistory({ history }: { history: CyberSample[] }) {
   const daily = [
     ...new Map(history.map((p) => [p.time.slice(0, 10), p])).values(),
   ];
-  const end = Date.parse(daily.at(-1)?.time ?? "");
+  const end = Date.parse(daily.at(-1)?.time.slice(0, 10) ?? "");
   const rows = daily.flatMap((p, i) => {
     const window = daily.slice(Math.max(0, i - 6), i + 1);
     const average =
@@ -27,9 +27,20 @@ export function CyberHistory({ history }: { history: CyberSample[] }) {
         ? window.reduce((s, v) => s + v.smoothed!, 0) / 7
         : null;
     const value = view === "average" ? average : p[view];
-    if (Date.parse(p.time) <= end - range * 86_400_000) return [];
-    return [{ date: p.time, value }];
+    if (Date.parse(p.time.slice(0, 10)) <= end - range * 86_400_000) return [];
+    return [
+      {
+        date: p.time,
+        value: value === null ? null : Math.round(value * 100) / 100,
+      },
+    ];
   });
+  const values = rows.flatMap((r) => (r.value === null ? [] : [r.value]));
+  const peak = Math.max(0, ...values);
+  const ceiling = Math.min(100, Math.max(10, 10 * Math.ceil((peak + 1) / 10)));
+  const lastReconstruction = daily.findLast(
+    (p) => p.reconstructed && p.smoothed != null,
+  );
   return (
     <section className="panel history cyber-history">
       <div className="history-tools">
@@ -66,10 +77,34 @@ export function CyberHistory({ history }: { history: CyberSample[] }) {
           </button>
         ))}
       </div>
-      {rows.some((row) => row.value !== null) ? (
-        <Plot rows={rows} main={options.find((o) => o[0] === view)?.[1]} />
+      {values.length ? (
+        <>
+          <Plot
+            rows={rows}
+            scoreMax={ceiling}
+            main={
+              options.find((o) => o[0] === view)?.[1] +
+              " · " +
+              values.length +
+              " days · Low " +
+              Math.min(...values).toFixed(1) +
+              " · High " +
+              peak.toFixed(1)
+            }
+          />
+          {lastReconstruction && rows[0].date <= lastReconstruction.time && (
+            <p className="cyber-caption">
+              Reconstructed from provider reports through{" "}
+              {dateLabel(lastReconstruction.time, true)}.
+            </p>
+          )}
+        </>
       ) : (
-        <p className="empty">Insufficient data for this series.</p>
+        <p className="empty">
+          {view === "average"
+            ? "Seven consecutive scored days are required."
+            : "No scored days in this range. See daily summary for coverage."}
+        </p>
       )}
     </section>
   );
